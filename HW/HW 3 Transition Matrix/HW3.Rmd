@@ -1,0 +1,328 @@
+---
+title: "HW3"
+author: "Felix Ngo"
+date: "2025-09-03"
+output:
+  word_document: default
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Problem 1 
+
+| Let $(X_n)_n$ be a MC with $S = \{1,2,3\}$
+| $P = \begin{pmatrix} 0 & 1/2 & 1/2 \\ 1/5 & 0 & 4/5 \\ 1/3 & 1/3 & 1/3 \end{pmatrix}$
+| $\alpha^{(0)} = (2/3, 0, 1/3)$
+
+i) What is the conditional distribution of $X_3$ given $X_5 = 3$
+
+$$
+\begin{aligned}
+P(X_3 = i | X_5 = 3) &= \\
+&= \frac{P(X_3 = i, X_5 = 3)}{P(X_5 = 3)} \\
+&= \frac{P(X_5 = 3 | X_3 = i)P(X_3 = i)}{P(X_5 = 3)}
+\end{aligned}
+$$
+
+| Now we compute:
+| we see that $P(X_5 = 3| X_3 = i) = p^2_{i,3}$
+| and $P(X_3 = i) = \alpha^{(0)}P^3_i$
+| But note that $P(X_5 = 3) = \sum_{i \in S} P(X_3 = i)p^2_{i,3}$ since it is equivalent to saying the probability of moving 2 steps from state i and time 3 to arrive at state 3 and time 5. 
+|
+|
+| Find the matrices: $P^2$ and $P^3$
+|
+$$
+P^2 = \begin{pmatrix} \tfrac{4}{15} & \tfrac{1}{6} & \tfrac{17}{30} \\ \tfrac{4}{15} & \tfrac{11}{30} & \tfrac{11}{30} \\ \tfrac{8}{45} & \tfrac{5}{18} & \tfrac{49}{90}\end{pmatrix} \ P^3= \begin{pmatrix} \tfrac{2}{9} & \tfrac{29}{90} & \tfrac{41}{90} \\ \tfrac{44}{225} & \tfrac{23}{90} & \tfrac{247}{450} \\ \tfrac{32}{135} & \tfrac{73}{270} & \tfrac{133}{270}\end{pmatrix}
+$$
+
+|
+| Computing $P(X_3 = i) = \alpha^{(0)}P^3_i$
+$$
+\begin{aligned}
+P(X_3 = 1) &= \alpha^{(0)}P^3_1 = \frac{2}{3} \cdot \frac{2}{9} + 0 \cdot \frac{44}{225} + \frac{1}{3} \cdot \frac{32}{135} = \frac{92}{405} = 0.22716\\
+P(X_3 = 2) &= \alpha^{(0)}P^3_2 = \frac{2}{3} \cdot \frac{29}{90} + 0 \cdot \frac{23}{90} + \frac{1}{3} \cdot \frac{73}{270} = \frac{247}{810} = 0.30494 \\
+P(X_3 = 3) &= \alpha^{(0)}P^3_3 = \frac{2}{3} \cdot {41}{90} + 0 \cdot \frac{247}{450} + \frac{1}{3} \cdot \frac{133}{270} = \frac{379}{810} = 0.46790
+\end{aligned}
+$$
+
+|
+| Note $P(X_5 = 3 | X_2 = i)P(X_3 = i)$ is a vector for $X_3 = 1,2,3$. Let $\omega_i$ be the vector
+|
+| Since $P(X_5 = 3|X_3 = i)P(X_3 = i) = \omega_i = P(X_3 = i)p_{i,3}^2$ is parallel to $P(X_5 = 3) = \sum_{i\in S} P(X_3 = i)p_{i,3}^2$, then $P(X_5 = 3)$ is just the summation of the elements of vector $\omega_i$
+|
+| Compute for $\omega_i$:
+$$
+\begin{aligned}
+P(X_5 = 3 | X_3 = i)P(X_3 = i) &= p^2_{1,3} \cdot P(X_3 = 1), p^2_{2,3} \cdot P(X_3 = 2), p^2_{3,3} \cdot P(X_3 = 3) \\
+&= \frac{17}{30} \cdot \frac{92}{405}, \frac{11}{30} \cdot \frac{247}{810}, \frac{49}{90} \cdot \frac{379}{810} \\
+&= \frac{782}{6075}, \frac{2717}{24300}, \frac{18571}{72900}
+\end{aligned}
+$$
+
+| Finding the summation of these elements for $P(X_5 = 3)$:
+$$
+= \frac{18053}{36450}
+$$
+
+| Note that this summation is a scalar dividing the vector elements:
+$$
+\frac{P(X_5 = 3 | X_3 = i)P(X_3 = i)}{P(X_5=3)} = \frac{\frac{782}{6075}, \frac{2717}{24300},\frac{18571}{72900}}{\frac{18053}{36450}} \\
+= 0.2599, 0.22575, 0.514347
+$$
+
+| So, the conditional probability is:
+$$
+P(X_3 = 1|X_5 =3) = 0.2599 \\
+P(X_3 = 2 | X_5 = 3) = 0.22575 \\
+P(X_3 = 3 | X_5 = 3) = 0.514347
+$$
+
+| ii) Conditional distribution of $X_6$ given $\{X_1=3,X_4=2,X_9=1\}$
+| 
+| $P(X_6 = i | X_1 = 3, X_4=2,X_9=1)$ for $i \in S$
+|
+| Apply Markov Property:
+
+$$
+P(X_6 =i | X_1 = 3, X_4 =2, X_9 = 1) = P(X_6 = i | X_4 =2, X_9 =1)
+$$
+
+| Apply chain rule:
+$$
+P(X_6 = i | X_1 = 3, X_4=2,X_9=1) = \frac{P(X_6 =i, X_9=1|X_4=2)}{P(X_9 = 1 | X_4 =2)}
+$$
+
+| Factor on $X_6$ 
+
+$$
+\frac{P(X_6 =i, X_9=1|X_4=2)}{P(X_9 = 1 | X_4 =2)} = \frac{P(X_6=i | X_4 =2)P(X_9 = 1 | X_6 = i)}{P(X_9 = 1 | X_4 =2)}
+$$
+
+| Similar to i), see that $P(X_9 = 1 | X_4 =2) = \sum_{i \in S}P(X_9 = 1 | X_4 =2, X_6 = i)P(X_6=i | X_4 =2)$ by law of total probability. Apply Markov property as well: $\sum_{i \in S}P(X_9 = 1 | X_6 = i)P(X_6=i | X_4 =2)$
+|
+
+$$
+\frac{P(X_6=i | X_4 =2)P(X_9 = 1 | X_6 = i)}{\sum_{i \in S}P(X_9 = 1 | X_6 = i)P(X_6=i | X_4 =2)}
+$$
+
+|  Computing:
+| $P(X_6 = i | X_4 =2) = p^2_{2,i}$
+| $P(X_9 = 1 | X_6 = i) = p^3_{i,1}$
+|
+| Use matrices from i)
+
+$$
+\begin{aligned}
+\frac{(\tfrac{4}{15} \cdot \tfrac{2}{9}, \tfrac{1}{30} \cdot \tfrac{44}{225}, \tfrac{11}{30} \cdot \tfrac{32}{135})}{\sum_{i \in S}p^2_{2,i} \cdot p^3_{i,1}} &= \frac{(\tfrac{8}{135}, \tfrac{32}{3375}, \tfrac{176}{2025})}{\tfrac{1546}{10125}} \\
+&= (0.3881, 0.04269, 0.56921)
+\end{aligned}
+$$
+
+|
+| So the conditional distribution is:
+$$
+\begin{aligned}
+P(X_6 = 1 | X_1 = 3, X_4 =2, X_9 =1) &= 0.3881 \\
+P(X_6 = 2 | X_1 = 3, X_4 =2, X_9 =1) &= 0.04269 \\
+P(X_6 = 3 | X_1 = 3, X_4 =2, X_9 =1) &= 0.56921 \\
+\end{aligned}
+$$
+
+# Problem 2
+
+| Consider a Markov Chain $(X_n)_n$ with state space $S = \{1,2,3\}$ and transition probability matrix
+| 
+| $P = \begin{pmatrix} 3/10 & 2/10 & 5/10 \\ 1/10 & 7/10 & 2/10 \\ 2/10 & 4/10 & 4/10 \end{pmatrix}$
+|
+| With initial distribution $\alpha^{(0)} = (5/8, 1/4, 1/8)$
+|
+| i) $P(X_3 = k)$ for all $k \in S$
+$$
+\begin{aligned}
+P(X_3 =1) &= \alpha^{(0)} P^3_1 = \tfrac{5}{8} \cdot \tfrac{181}{1000} + \tfrac{1}{4} \cdot \tfrac{31}{200} + \tfrac{1}{8} + \tfrac{77}{100} = 0.248125 \\
+P(X_3 =2) &= \alpha^{(0)} P^3_2 = \tfrac{5}{8} \cdot \tfrac{239}{500} + \tfrac{1}{4} \cdot \tfrac{549}{1000} + \tfrac{1}{8} + \tfrac{127}{250} = 0.4995\\
+P(X_3=3) &= \alpha^{(0)} P^3_2 = \tfrac{5}{8} \cdot \tfrac{341}{1000} + \tfrac{1}{4} \cdot \tfrac{37}{125} + \tfrac{1}{8} + \tfrac{161}{500} = 0.156875
+\end{aligned}
+$$
+
+From matrix 
+$$
+P^3 = \begin{pmatrix}\tfrac{181}{1000} & \tfrac{239}{500} & \tfrac{341}{1000} \\ \tfrac{31}{200} & \tfrac{549}{1000} & \tfrac{37}{125} \\ \tfrac{77}{1000} & \tfrac{127}{250} & \tfrac{161}{500}\end{pmatrix}
+$$
+
+| ii) Compute $E[X_3]$
+| 
+$$
+\begin{aligned}
+\sum_{i \in S} i \cdot P(X_3 =i) &= \\ 
+&= 1 \cdot 0.248125 + 2 \cdot 0.4995 + 3 \cdot 0.156875 \\
+&= \boxed{1.71775}
+\end{aligned}
+$$
+
+| iii) Find $P(X_3 = k|X_1 =2)$ for $k \in S$ and find $E[X_3 = k | X_1 = 2]$
+|
+| Break $P(X_3 = k | X_1 =2)$ in cases of $k=1,k=2,k=3$
+| 
+| Get:
+$$
+P(X_3 =1 | X_1 =2), P(X_3 =2 |X_1 =2), P(X_3 =3 | X_1=2) \\
+p^2_{2,1}, p^2_{2,2}, p^2_{2,3}
+$$
+
+| 
+| Use matrix:
+$$
+P^2 = \begin{pmatrix} \tfrac{21}{100} & \tfrac{2}{5} & \tfrac{39}{100} \\ \tfrac{7}{50} & \tfrac{59}{100} & \tfrac{27}{100} \\ \tfrac{9}{50} & \tfrac{12}{25} & \tfrac{17}{50}\end{pmatrix}
+$$
+
+| Obtain the vector $P(X_3 =k |X_1 =2)$:
+$$
+=(\tfrac{7}{50}, \tfrac{59}{100}, \tfrac{27}{100})
+$$
+
+| Find $E[X_3 =k |X_1 =2]$
+$$
+E[X_3 =k |X_1 =2] = 1 \cdot \frac{7}{50} + 2 \cdot \frac{59}{100} + 3 \cdot \frac{27}{100} = 2.13
+$$
+
+# Problem 3
+
+| Consider a Markov Chain $(X_n)_n$ on $S = \{0,1\}$ with transition matrix:
+| 
+| $P = \begin{pmatrix}1-p & p \\ 0 & 1\end{pmatrix}$
+|
+| i) Draw a transition diagram
+|
+| ii) Compute $E[T_1 | X_0 = 0]$.
+| 
+| First we identify $P(T_1 = n | X_0 = 0)$
+| This is equivalent of saying: "What is the probability of the first passage to 1 is n" In other words, it stays at one until it moves to zero. The probability will look like this: $(1-p)^{n-1}p$. This is a geometric distribution where $p$ is the success. 
+| 
+| $T_1 \sim geom(p)$
+|
+| Hence, $E[T_1 = n | X_0 = 0] = \frac{1}{p}$
+|
+| iii) for $n \in \mathbb{N}$ find $P(T_1 > n | X_0 = 0)$ 
+| Use $\lim_{n \to \infty} P(T_1 > n | X_0 = 0) = P(T_1 = \infty | X_0 = 0)$ to show $P(T_1 = \infty | X_0 = 0) = 0$
+|
+| $P(T_1 > n | X_0 = 0)$ is the probability that the first passage of 1 is greater than n given start at 0.
+| We can write say $P(T_1 > n | X_0 = 0) = (1-p)^n$ (The probability of staying at zero n times)
+| So, 
+$$
+\lim_{n \to \infty} P(T_1 > n | X_0 =0) = \begin{cases} 0, & 0 \le p \le 1 \\ 1, & p = 0 \end{cases}
+$$
+
+# Problem 4
+
+$(X_n)_n$ be a MC with $S =\{1,2,3,4\}$
+
+|
+| $P = \begin{pmatrix} 1/2 & 1/2 & 0 & 0 \\ 1-p & 0 & p & 0 \\ 0 & 1/2 & 0 & 1/2 \\ 0 & 0 & 1 & 0\end{pmatrix}$
+| $p \in [0,1]$
+|
+| i) Transition graph
+|
+|
+| ii) Communication class:
+|
+| Case A: $0 < p < 1$: all transition probabilities are positive
+|         $C_1 = \{1,2,3,4\}$, this class is closed
+|
+| Case B: $p = 0$:
+|           $C_1 = \{1,2\}, C_2 = \{3,4\}$
+|           $C_1 = \{1,2\}$ is closed $C_2$ is not
+| 
+| Case C: $p = 1$ 
+|           $C_1 = \{1\}, C_2 = \{2,3,4\}$
+|           $C_2$ is closed and $C_1$ is not
+
+# Problem 5
+
+| Let $(S_n)_n$ be a simple symmetric random walk.
+|
+| i) Prove $(S_n)_n$ is a Markov Chain.
+|
+| **Proof**: 
+| $S_n = S_0 + \sum_{i=1}^n X_i$
+| $X_n = \begin{cases} 1, & 1/2 \\ -1, & 1/2 \end{cases}$
+|
+| Prove: $P(S_{n+1} = j | S_n = i, S_{n-1} = i_{n-1}, \ldots, S_{n-m} = i_{n-m}) = P(S_{n+1} =j | S_n = i)$
+|
+| Using definition of $S_n$: $S_{n+1} = S_n + X_{n+1}$
+|
+| Base case $m=0$:
+
+$$
+\begin{aligned}
+P(S_{n+1} = j | S_n = i, S_{n-1} = i_{n-1}, \ldots, S_{n-m} = i_{n-m})& = P(S_{n+1} =j | S_n = i) \\
+\Rightarrow P(S_n + X_{n+1} = j | S_n = i, \ldots, S_{n-0} = i_{n-0}) &= P(S_n + X_{n+1} = j | S_n = i) \\
+\Rightarrow P(S_n + X_{n+1} = j | S_n = i) &= P(S_n + X_{n+1} = j | S_n = i) \\
+&\textrm{equivalence holds} \\
+\textrm{It is also given } S_n = i\\
+\Rightarrow P( X_{n+1} = j-i)& = P( X_{n+1} = j-i) \\ 
+&\textrm{equivalence holds}
+\end{aligned}
+$$
+
+| Inductive step: Prove it holds for $m+1$
+|
+$$
+\begin{aligned}
+P(S_{n+1} = j | S_n = i, S_{n-1} = i_{n-1}, \ldots, S_{n-m-1} = i_{n-m-1}) &= P(S_{n+1} = j | S_n = i)\\
+\Rightarrow P(S_n + X_{n+1} = j | S_n = i, \ldots, S_{n-m-1} = i_{n-m-1}) & = P(S_{n+1} = j | S_n =i) \\
+\textrm{due to independence} \Rightarrow P(X_{n+1} = j-i ) &= P(S_{n+1} = j - i) \\
+&\textrm{equivalence holds}
+\end{aligned}
+$$
+
+| ii) Show using induction on $n$ that if $n +k$ is even
+| 
+| $P(S_n = k) = \begin{cases} {n \choose \frac{n+k}{2}} 2^{-n},& n+k \textrm{ is even } |k| \le n \\ 0, & o.w\end{cases}$
+| This is our inductive hypothesis
+|
+| Base case $n=0$ assume $S_0 =0$
+| $P(S_0 = 0) = 1 = {0 \choose 0}2^0 = 1 \checkmark$ holds
+| 
+| For $n=1$, there are 2 cases:
+| $P(S_1 = 1) = {1 \choose 1}2^{-1} = \frac{1}{2} \checkmark$ holds
+| $P(S_1 = -1) = {1 \choose 0} 2^{-1} = \frac{1}{2} \checkmark$ holds
+| 
+| Inductive step: prove $n - 1$ holds
+|
+| By law of total probability we condition on $S_{n-1}$
+| $P(S_n = k) = P(S_{n-1} = k+1)P(X_n = 1) + P(S_{n-1} = k-1) P(X_n = -1) (\star)$
+|
+| Apply hypothesis
+|
+
+$$
+\begin{aligned}
+P(S_{n-1} = k-1) = {n-1 \choose \frac{n+k}{2} -1} 2^{-(n-1)} \\
+P(S_{n-1} = k+1) = {n-1 \choose \frac{n+k}{2}} 2^{-(n-1)}
+\end{aligned}
+$$
+
+Plug in to the previous equation $(\star)$:
+
+$$
+\begin{aligned}
+P(S_n = k)& = {n-1 \choose \frac{n+k}{2} - 1} 2^{-(n-1)} \cdot \frac{1}{2} + {n-1 \choose \frac{n+k}{2}} 2^{-(n-1)} \cdot \frac{1}{2} \\
+&= \frac{1}{2} \cdot 2^{-(n-1)}\left({n-1 \choose \frac{n+k}{2} - 1} + {n-1 \choose \frac{n+k}{2}}\right) \\
+\textrm{apply Pascal's rule}: {n \choose r} &= {n-1 \choose r-1} + {n-1 \choose r} \\
+&= 2^{-n}{n \choose \frac{n+k}{2}}
+\end{aligned}
+$$
+
+This completes the inductive step and completes the proof.
+
+
+
+
+
+

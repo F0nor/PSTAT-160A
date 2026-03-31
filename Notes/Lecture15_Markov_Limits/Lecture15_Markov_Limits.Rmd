@@ -1,0 +1,179 @@
+---
+title: "Lecture 15 Limits Markov Chain"
+author: "Felix Ngo"
+date: "2025-09-02"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+| Notes: Final project is due a couple days after final
+| 
+| $\star$ If you can take the final w/o a cheat sheet, +5 pts.
+| 
+
+# Review
+
+| 
+| Ex: A random walk $(X_n)_n$ 
+| 1) If $p=q=1/2$, then $\{0\}$ is recurrent
+| 2) If $p \ne q \ne 1/2$, then $\{0\}$ is transient
+|
+| 120B (SLLN) If $(X_n)_n$ is a sequence of iid RVs, then $1/2 \sum_{i=1}^n X_i \rightarrow E[X_1]$ almost surely
+| 
+| Proof of 2)
+| $\{0\}$ is transient $\Leftrightarrow$ w probability our RW will never return
+| Using SLLN, $1/n \sum_{i=1}^n X_i \rightarrow E[X_1]$
+$$
+E[X_1] \\
+= 1p-1q\\
+=p-q \ (\textrm{when }p \ne q)
+$$
+$$
+\lim_{n \to \infty} 1/n S_n = p = q, \textrm{ which } \ne 0
+$$
+
+| So 1) when $p > q, p - q > 0, \lim_{n \to \infty} S_n = + \infty$
+|               $p < q, p-q < 0, \lim_{n \to \infty} S_n = - \infty$
+|
+| In both cases, when $p \ne q, (S_n)_n$ diverges to $+ \infty$ or $- \infty$ which tells us it never returns to zero
+
+# Class Properties
+
+| Def A state $j$ is absorbing if $P^{(1)}_{jj} = 1$
+| A MC is absorbing if $\exists$ at least one absorbing state
+| Basically, a class is absorbing if we can go back to the same state in one time step.
+| 
+| **Ex**: $1 \stackrel{1}{\rightarrow} 1$, so $C_1 = \{1\}$ is absorbing
+|
+| Def(periodicity) A period of a state $i$, is the greatest common divisor of all possible return times w/ strictly pos. probability
+|
+| Notation: $d(i)$ If $d(i) = 1$, then the state is aperiodic
+| If $d(i) > 1$, then the state is periodic
+|
+| $\star$ Periodicity, transience and recurrence are all class properties!
+|
+| Ex: Find
+| $1 \stackrel{1}{\rightarrow} 2, 2 \stackrel{1}{\rightarrow} 1$
+|
+| for $d(1)$
+| gcd$\{\textrm{all possible return times to 1}\}$ = gcd$\{2,4,6, \ldots\} = 2$
+| $d(1) = 2$
+|
+| **Ex** Find period of state 3 for $|S| = \{1,2,3\}$
+| $P = \begin{pmatrix} 1 & 0 & 0 \\ 1 & 0 & 0 \\  0 & 1/2 & 1/2 \end{pmatrix}$
+| gcd$\{1,2,3,4 \ldots\} = 1 \Rightarrow d(3) =$ aperiodic
+|
+| Find comm class: $C_2 = \{2\}, C_3 = \{3\}, C_1 = \{1\}$
+| State 1, is absorbing Since $P^{(1)}_{1,1} = 1$ 
+| State 2 and 3 are not absorbing
+| 
+# How to determine if a state $j$ is recurrent?
+
+| 1) Use the definition
+| 2) Use the series equivalent formulation $\sum_{n=0}^\infty P^{(n)}_{j,j} = \infty$
+| 3) Def: A communication class is closed if there's no possibility of leaving C, once we arrive inside C
+$$
+\forall i \in C \ \& \ \forall j \notin C, P^{(n)}_{i,j} = 0 \forall n, \ that \ is \ i \not\rightarrow j
+$$
+
+| Ex:
+| $|S| = \{1,2,3\}$
+| $P = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 1/2 & 1/2 \end{pmatrix}$
+| $C_1 = \{1, 2\}$ if we start in $C_1$ can we leave?, It is closed
+| $C_2 = \{3\}$ not closed
+|
+| **Theorem** If $C$ is recurrent then it is closed
+|
+| **Proof**: Proof by contradiction
+|
+| Assume C is not closed 
+| For $i \in C$ and $j \notin C$, there's a possibility of $P_{i,j}^{(n)} > 0$. and it's impossible $j \to i$
+| 
+| Since $i$ is recurrent
+| $P(T_1 = \infty | X_0 = i) > P(i \to j) = P^{(n)}_{i,j} > 0$
+| $\Rightarrow$ A contradiction occurs since it should be 0
+|
+| **Theorem 2** If $C$ is closed and finite, then all the states are recurrent.
+|
+| **Ex**: For $|S| = \{1,2,3,4,5,6\}$
+| $P = \begin{pmatrix} 0 & 1 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0& 0 \\ 1 & 0 & 0 & 0 & 0 & 0 \\ 1/2 & 0 & 1/2 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 & 0 \end{pmatrix}$
+|
+| Find classes
+| $C_1 = \{1,2,3,4\}$
+| $C_2 = \{5\}$
+| $C_3 \{6\}$
+|
+| Are any classes closed? 
+| - $C_1$ is closed ( since we have an $i \in C_1$, it's impossible to go to $j \notin C_1$)
+| - $C_1$ is finite $\Rightarrow$ All states are recurrent
+|
+
+# Canonical Decomposition
+
+| Assume S is finite $(|S| < \infty)$ Then we can rewrite $S$ as a union of partitions
+
+$$
+S = T \cup R_1 \cup R_2 \cup
+$$
+
+| $T$ = set of transient states
+| $R_1$ = set of closed and rewritten communication classes
+| $R_2$ = closed recurrent class
+|
+| The decomposition of $S$ is called the canonical decomp 
+| We can write $P = \begin{array}{c | c c c c c|} & R1 & R2 & \ldots & R_m & T \\  R_1 & P_1 & 0 & \ldots & 0 & 0 \\ R_2 & 0 & P_2 & \ldots & 0 & 0 \\ \vdots & \vdots & \vdots & \ldots & \vdots & \vdots \\ R_m & 0 & 0 & \ldots & P_m & 0 \\ T & * &* & \ldots &* &*   \end{array}$ block matrix form
+| $* \rightarrow$ entry either positive or 0
+|
+| Ex: $S = \{1,2,3\}$
+| $P = \begin{pmatrix} 1 & 0 & 0 \\ 1/2 & 0 & 2/3 \\ 0 & 0 & 1 \end{pmatrix}$
+|
+| Identify Communication classes:
+| $C_1 = \{1\} \to$ closed $\to$ recurrent
+| $C_2 = \{2\}  \to$ not closed (transient, chance of never returning)
+| $C_3 = \{3\} \to$ closed $\to$ recurrent
+| 
+| $P^* = \begin{array}{c| c c c |} & 1 & 3 & 2 \\ 1 & 1 & 0 & 0 \\ 3 & 0 & 1 & 0 \\ 2 & 1/3 & 2/3 & 0 \end{array}$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,386 @@
+---
+title: "HW 4"
+author: "Felix Ngo"
+date: "2025-09-07"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts=list(width.cutoff = 50)}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Problem 1
+
+Let $(X_n)_n$ be a Markov Chain on $S = \{0,1,2,3\}$ such that, $n \in \mathbb{N}$,
+$$
+P(X_n = 2 | X_0 = 2) = \frac{1}{(n+1)^2}
+$$
+
+| Is state $0$ transient or recurrent? Provide a proof and assume $(X_n)_n$ is irreducible
+|
+| 
+| There seems to be a contradiction:
+| Since the Markov Chain is irreducible, then the only one class must be recurrent.
+| However, finding the summation $\sum_{n=0}^{\infty}P(X_n=2|X_0=2) = \sum_{n=0}^{\infty}P^{n}_{2,2}$ 
+
+$$
+\begin{aligned}
+&= \sum_{n=0}^{\infty}\frac{1}{(n+1)^2} \\
+let \ m = n+1\\
+&= \sum_{m=1}^{\infty} \frac{1}{(m)^2} \\
+&= \frac{\pi^2}{6} < \infty\\
+\end{aligned}
+$$
+
+| This series converges and thus implies it is transient. There lies the contradiction
+
+# Problem 2
+
+Let $(X_n)_n$ be a Markov Chain with values $S = \{1, 2, 3\}$ and
+
+$$
+P = 
+\begin{pmatrix}
+1/4 & 1/4 & 1/2 \\
+3/8 & 1/8 & 1/2 \\
+1/10 & 7/10 & 1/5
+\end{pmatrix}
+$$
+
+| i) Find the stationary distribution of the chain:
+|
+| claim $\alpha^{(0)} = \pi$ where $\pi$ is a vector s.t $\pi = \pi P$ and $\sum_{j \in S} \pi_j = 1$
+| $(\pi_1, \pi_2, \pi_3)P$
+
+$$
+\begin{aligned}
+\pi_1 &= \pi_1/4 + \pi_2 \cdot 3/8 + \pi_3/10 \\
+\pi_2 &= \pi_1/4 + \pi_2/8 + \pi_3 \cdot 7/10 \\
+\pi_3 &= \pi_1/4 + \pi_2/2 + \pi_3/5
+\end{aligned}
+$$
+
+make homogeneous:
+
+$$
+\begin{aligned}
+\pi_1 - \pi_1/4 - \pi_2 \cdot 3/8 - \pi_3/10 &= 0 \\
+\pi_2 - \pi_1/4 - \pi_2/8 - \pi_3 \cdot 7/10 &= 0\\
+\pi_3 - \pi_1/2 - \pi_2/8 - \pi_3/5 &= 0 \\
+s.t \ \ \ \pi_1 + \pi_2 + \pi_3 = 1
+\end{aligned}
+$$
+
+Multiply by LCM
+
+$$
+\begin{aligned}
+30\pi_1 - 15\pi_2 - 4\pi_3 &= 0 \\
+-10 \pi_1 + 35\pi_2 - 28\pi_3 &= 0\\
+-20 \pi_3 - 5\pi_2 - 32\pi_3 &=0 \\
+\end{aligned}
+$$
+
+| Notice Row 3 is a scalar multiple of Row 2. Eliminate for redundancy and know that $\pi_3$ is a free variable
+| 
+| Solve the system of equations
+
+$$
+\begin{aligned}
+&=\begin{pmatrix}30 & -15 & -4 \\ -10 & 35 & -28 \end{pmatrix} 
+\begin{array}{c} R_1 \to \frac{R_1}{30} \\ R_2 \to R_2 + 10R_1\\  R_2 \to \frac{R_2}{30}   \end{array}   \\
+&=\begin{pmatrix} 1 & -1/2 & -2/15 \\ 0 & 1 & -44/45 \end{pmatrix} R_1 \to R_1 + \frac{R_2}{2}\\
+&=\begin{pmatrix}1 & 0 & -28/45 \\ 0 & 1 & -44/45 \end{pmatrix} \\
+Thus \\ 
+&\pi_1 - \pi_3 \cdot \frac{28}{45} = 0 \rightarrow \pi_1 = \frac{28 \pi_3}{45}\\ 
+&\pi_2 - \pi_3 \cdot \frac{44}{45} = 0 \rightarrow \pi_2 = \frac{44 \pi_3}{45}
+\end{aligned}
+$$
+
+Since $\pi_1 + \pi_2 + \pi_3 = 1$
+
+$$
+\begin{aligned}
+1 &= \frac{28 \pi_3}{45} + \frac{44 \pi_3}{45} + \pi_3 \\
+1 &= \pi_3(\frac{28+44+45}{45}) \\
+1 &= \pi_3 (\frac{117}{45})\\
+\frac{45}{117} &= \pi_3 \\
+\therefore \pi_1 &= \frac{28}{45} \cdot \frac{45}{117} = \frac{28}{117} \\
+\pi_2 &= \frac{44}{45} \cdot \frac{45}{117} = \frac{44}{117}
+\end{aligned}
+$$
+
+Thus, our stationary distribution is:
+$$
+\boxed{\left(\frac{28}{117}, \frac{44}{117}, \frac{45}{117}\right)}
+$$
+
+ii) Suppose $\alpha^{(0)} = \left(\frac{28}{117}, \frac{44}{117}, \frac{45}{117}\right)$ What is the distribution of $X_{273}$?
+
+By definition of stationary distribution:
+$$
+\pi = \pi P^n
+$$
+
+| So, $X_{273} = \left(\frac{28}{117}, \frac{44}{117}, \frac{45}{117}\right)$
+| 
+| iii) Is it ergodic?
+|
+| Check if it is:
+| - irreducible? 
+| - aperiodic?
+| - finite space?
+|
+|
+| - irreducible: There is only one communication class: $C_1 = \{1,2,3\}$ and since it is closed and finite it is also recurrent.
+| - aperiodic: $d(1) = gcd\{1,2, \ldots\} = 1$ and since periodicity is a class property it applies to all the other states.
+| - finite space: $S = \{1,2,3\} < \infty$ so this is true as well
+|
+| Therefore, it is ergodic.
+|
+| iv) Compute $\lim_{n \to \infty} P^n_{1,2}$
+|
+| Since $P_{i,j} > 0$ for $i,j \in S$ we know that $P$ is regular. 
+| Thus, it has both limiting and stationary distributions and the limiting distribution is equal to the stationary. 
+| We've already found the stationary distribution.
+|
+| $\lambda = \pi = \pi P$
+| 
+| By the definition of a limiting distribution:
+$$
+\lim_{n \to \infty} P^n_{i,j} = \lambda_j
+$$
+
+| 
+| Hence, $lim_{n \to \infty} P^n_{1,2} = \pi_2 = \frac{44}{117}$
+
+# Problem 3
+
+$$
+P = \begin{pmatrix} 0 & 1/4 & 0 & 0 & 3/4 \\ 
+3/4 & 0 & 0 & 0 & 1/4 \\
+0 & 0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 &0 \\
+1/4 & 3/4 & 0 & 0 &0 \end{pmatrix}
+$$
+
+| The communication classes are:
+$$
+\begin{aligned}
+C_1 &= \{1,2,5\} \textrm{ which is closed and recurrent} \\
+C_2 &= \{3\} \textrm{ which is absorbing}\\
+C_3 &= \{4\} \textrm{ which is absorbing}
+\end{aligned}
+$$
+
+| i) Find set of all stationary distributions:
+|
+| Let $\pi^{C_i} = \alpha^{(0)}$ for the communication class $C_i$ for $i \in \{1,2,3\}$
+| 
+| Find the stationary distribution of $C_1$:
+| $\pi P =$
+$$
+\begin{aligned}
+\pi_1 &= \pi_2.4 + \pi_5 \cdot 3/4 \\
+\pi_2 &= \pi_1 \cdot 3/4 + \pi_5 / 4 \\
+\pi_3 &= \pi_3 \\
+\pi_4 &= \pi_4\\
+\pi_5 &= \pi_1/4 + \pi_2 \cdot 3/4
+\end{aligned}
+$$
+
+| Focus on $C_1$:
+| Multiply by LCM: $4$
+
+$$
+\begin{aligned}
+4\pi_1 - \pi_2 - 3\pi_5 &= 0 \\
+-3 \pi_1 + 4\pi_2 - \pi_5 &= 0\\
+-\pi_1 - 3\pi_2 + 4\pi_5 &= 0
+\end{aligned}
+$$
+
+| Try trivial solution: $\pi_1 + \pi_2 + \pi_5 = 1$
+| where $\pi_1 = \pi_2 = \pi_5 = 1/3$
+
+$$
+\begin{aligned}
+4/3 - 1/3 - 1 &= 0 \checkmark \\
+-1 + 4/3 - 1/3 &= 0 \checkmark \\
+-1/3 -1 + 4/3 &= 0 \checkmark
+\end{aligned}
+$$
+
+| Alternatively, we can solve by linear algebra:
+
+$$
+\begin{aligned}
+& =\begin{pmatrix} 
+4 & -1 & -3 \\ -3 & 4 & -1 \\ -1 & -3 & 4
+\end{pmatrix} \begin{array}{c} R_1 \to \frac{R_1}{4}\end{array} \\
+&=\begin{pmatrix} 
+1 & -1/4 & -3/4 \\ 0 & 13/4 & -13/4 \\ -1 & -3 & 4
+\end{pmatrix} \begin{array}{c} R_3 \to R_3 + R_1 \\ R_2 \to R_2\frac{4}{13} \end{array} \\
+&=\begin{pmatrix} 
+1 & -1/4 & -3/4 \\ 0 & 1 & -1 \\ -1 & -3 & 4
+\end{pmatrix} \begin{array}{c} R_1 \to R_1 + \frac{R_2}{4} \end{array} \\
+&=\begin{pmatrix}
+1 & 0 & -1 \\ 1 & 0 & -1 \\ 0 & -13/4 & 13/4 
+\end{pmatrix} R_3 \to R_3 + R_2 \frac{13}{4} \\
+&=\begin{pmatrix}
+1 & 0 & -1 \\ 0 & 1 & -1 \\ 0 & 0  &0
+\end{pmatrix}\\
+\pi_1 &- \pi_5 = 0\\
+\pi_2 &- \pi_5 =0 \\
+\pi_5 & \textrm{ is a free variable}
+\end{aligned}
+$$
+
+| Hence, $\pi_1 = \pi_2 = \pi_5$ so $1/3$ satisfies for those 3.
+|
+| Therefore the stationary distribution for $C_1$ is:
+| $\pi^{C_1} = (1/3, 1/3, 0, 0, 1/3)$
+|
+| As for $C_2, C_3$, they are absorbing classes and their probabilities must sum to. Therefore, the only stationary distribution is:
+
+$$
+\pi^{C_2} = (0,0,1,0,0) \\
+\pi^{C_3} = (0,0,0,1,0)
+$$
+
+| 
+| ii) Use technology to convince yourself that
+
+$$
+\lim_{n \to \infty} P^n = 
+\begin{pmatrix}
+1/3 & 1/3 & 0 & 0 & 1/3 \\
+1/3 & 1/3 & 0 & 0 & 1/3 \\
+0 & 0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 & 0\\
+1/3 & 1/3 & 0 & 0 & 1/3
+\end{pmatrix}
+$$
+
+| We are looking at $P^n = P(X_n = j | X_0 = i)$ which means the limiting distribution must be independent from the starting state; given from our hint
+|
+| Normally if the limiting matrix exists independently of the starting states, all rows would equal to the limiting distribution $\pi$ (our set of stationary distributions which would normally be just one set)
+|
+| We form a matrix according to their stationary distribution:
+
+$$
+\begin{array}{c}\pi^{C_1}_1 \\ \pi^{C_1}_2 \\ \pi^{C_2}_1 \\ \pi^{C_3} \\ \pi^{C_1}_3 \end{array}
+\begin{pmatrix}
+1/3 & 1/3 & 0 & 0 & 1/3 \\
+1/3 & 1/3 & 0 & 0 & 1/3 \\
+0 & 0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 & 0\\
+1/3 & 1/3 & 0 & 0 & 1/3
+\end{pmatrix}
+$$
+
+| This is row wise limits of $P^n$ since it tells us the limits according to the rows not the entire matrix. 
+| 
+| A unique limiting distribution does not exist since all rows of $P^n$ do not converge to the same vector. Rows, 3 and 4 are different from 1,2,5. They have different stationary distributions.
+|
+| The starting state is not independent from being in state $j$ since the chain is reducible and the classes are closed and cannot leave a closed class if it starts in a state for that class. 
+
+# Problem 4
+
+$$
+P = \begin{pmatrix} 1-a & a & 0 \\ 0 & 1-b & b \\ c & 0 & 1-c\end{pmatrix} \\
+0 < a, b, c < 1
+$$
+
+| Find the stationary distribution
+|
+
+$$
+\begin{aligned}
+\pi_1 &= \pi_1(1-a) + \pi_2a \\
+\pi_2 &= \pi_2(1-b) + \pi_3b \\
+\pi_3 &= \pi_1c + \pi_3(1-c) \\
+\downarrow\\
+0 &= \pi_1 - \pi_1 + \pi_1a - \pi_2a \\
+0 &= \pi_2 - \pi_2 + \pi_2b - \pi_3b \\
+0 &= \pi_3 - \pi_1c - \pi_3 + \pi_3c \\
+\downarrow \\
+0 &= \pi_1a - \pi_2a \\
+0 &= \pi_2b - \pi_3b \\
+0 &= -\pi_1c + \pi_3c
+\end{aligned}
+$$
+
+| Solve system of equation using linear algebra:
+
+$$
+\begin{aligned}
+&= \begin{pmatrix} a & -a & 0 \\ 0 & b & -b \end{pmatrix} 
+\begin{array}{c} R_1 \to \frac{R_1}{a} \\ R_2 \to \frac{R_2}{b} \\ R_3 \to R_3 + c \cdot R_1\end{array} \\ 
+&= \begin{pmatrix}1 & -1 & 0 \\ 0 & 1 & -1 \\ 0 & -c & c\end{pmatrix} 
+\begin{array}{c}R_3 \to \frac{R_3}{c} \\ R_1 \to R_1 + R_2\end{array}\\
+&=\begin{pmatrix}1 & 0 & -1 \\ 0 & 1 & -1 \\ 0 & -1 & 1 \end{pmatrix}
+\begin{array}{c}R_3 \to R_3 + R_2\end{array} \\
+&= \begin{pmatrix}1 & 0 & -1 \\ 0 & 1 & -1 \\ 0 & 0 & 0\end{pmatrix}
+\end{aligned}
+$$
+
+| So, $\pi_3$ is a free variable.
+|
+| $\pi_1 = \pi_3$
+| $\pi_2 = \pi_3$
+| 
+| Constraint: $\pi_1 + \pi_2 + \pi_3 = 1$
+| So, $\pi_1 = \pi_2 = \pi_3 = 1/3$
+|
+| $\boxed{\pi = (1/3, 1/3, 1/3)}$
+
+# Problem 5
+
+| $(X_n)_n, S = \{1,2,3,4\}$
+|
+
+$$
+P = 
+\begin{pmatrix}
+0.1 & 0.1 & 0.2 & 0.6 \\ 
+0.3 & 0.3 & 0.1 & 0.3 \\
+0 & 0 & 0 & 1 \\
+0& 0 & 1 & 0
+\end{pmatrix}
+$$
+
+| Prove $(X_n)_n$ has no limiting distribution
+|
+| The communication classes are:
+| $C_1 = \{1,2\}$ which is not closed
+| $C_2 = \{3,4\}$ which is closed
+|
+| Steps to check if there is a limiting distribution:
+|
+| - Is ergodic? 
+|         No, it is not irreducible so we cannot apply Theorem 3
+| - Is it irreducible and finite? 
+|         No, it is not irreducible so we cannot apply Theorem 2
+| - Is the transition matrix regular?
+|         No, there does not exist $n \in \mathbb{N}$ such that $P^n > 0$
+|
+| Reason: 
+|
+| Consider the sub matrix for Class 2: $\{3,4\}$
+|
+| $P_{i,j} \ i,j \in C$
+| 
+| $P_{C_2} = \begin{pmatrix} 0 & 1 \\ 1 & 0\end{pmatrix}$
+|
+| From this transition matrix, once we are in Class 2, the probability will only oscillate between 1 and 0 and so it will not converge.
+|
+| Also, we can reason that the starting space does matter since if we start in 4 or 3 we will never escape so the probability of reaching $j$ in $n$ steps is not independent from the starting space.
+
+
+
+
+
+

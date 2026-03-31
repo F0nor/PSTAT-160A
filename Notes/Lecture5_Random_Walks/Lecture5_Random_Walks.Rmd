@@ -1,0 +1,142 @@
+---
+title: "Lecture 5 Random Walk continued"
+author: "Felix Ngo"
+date: "2025-08-11"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts=list(width.cutoff = 50)}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+```
+
+# Conditoinal Distribution of RW
+
+| $\star$ How to compute $P(S_n = y | S_m = x)$ for $m < n$
+|     Claim 1: $P(S_n = y | S_m = x) = P(S_n - S_m = y-x)$
+|     Claim 2: Process only depends on "difference in time" $P(S_n - S_m = y-x) = P(S_{m-n} - S_0 = y - x)$ difference in time is $m - n$ 
+| 
+| **Proof**:
+$$
+\begin{aligned}
+S_n - S_m &= (S_0 + \sum_{i=1}^n X_i) - (S_0 + \sum_{i=1}^m X_i)\\
+&= \sum_{i=1}^nX_i - \sum_{i=1}^m X_i \\
+&= (X_1 + X_2 + .. + X_m + X_{m+1}  + ... + X_n) \\
+\textrm{eliminate } (X_1 + ... + X_m) \\
+&= X_{m+1} + ...  X_n = \sum_{i=m+1}^n X_i \\
+\textrm{distribution } = \sum_{i=1}^{n - m} X_i (\textrm{ dist } X_i\textrm{'s are iid}) \\
+&= S_{n-m} - S_0 \\
+\textrm{This proves Claim 2}
+\end{aligned}
+$$
+
+| 
+| **Ex**: Let $(S_n)_n$ a random walk starting at 1 $(S_0 = 1)$ w/ $p = 0.4$ and $q = 0.6$ Compute the following probabilities
+
+$$
+\begin{aligned}
+(S_2 = 3, S_5 = 0) \\
+\textrm{recall, } P(A \cap B) = P(B|A) P(A) \\
+B = \{S_5 = 0\}; A = \{S_2 = 3\} \\
+\implies P(S_5 = 0 | S_2 = 3) P(S_2 = 3) \\
+= P(S_5 - S_2 = 0-3) P(S_2 =3) \\
+= P(S_5 - S_2 = -3) P(S_2 - S_0 = 3 3 -S_0) \\
+= P(S_5 - S_2 = -3) P(S_2 - S_0 = 2) \\
+= P(S_3 - S_0 = -3)P(S_2 - S_0 = 2)
+\end{aligned}
+$$
+
+$$
+{3 \choose 0 }p^0q^3 \cdot {3 \choose 2}p^2q^0 \textrm{ w/ } p = 0.4, q=0.6
+$$
+
+**EX**: For a symmetric RW, starting at zero, show that
+
+| a) $(PS_3 = 1) = P(S_3 = -1)$
+|     **LHS**: $P(S_3 = 1) = P(S_3 - S_0 = 1 - S_0) \\ = P(S_3 - S_0 = 1) = {3 \choose 2}(1/2)^2(1/2)^1$
+|     **RHS**: $n = 3; k = 1 \rightarrow n+k$ is even 
+|               ${3 \choose 1}(1/2)^1(1/2)^2 = 3 (1/2)^1(1/2)^2$
+|
+| b) Show that $P(S_4 = 0) = P(S_3 = 1)$ Using part a) and law of total probability
+$$
+\begin{aligned}
+P(S_4 = 0) = P(S_4 = 0, S_3 = -1) + P(S_4 = 0, S_3 = 1) \textrm{; law of total P} \\
+= P(S_4 = 0 | S_3 = -1) P(S_3 = 1) + P(S_4 = 0 | S_3 = 1)P(S_3 =1) \\
+= (1/2)P(S_3 = 1) + (1/2)P(S_3 = -1) = 1P(S_3 = 1) \textrm{ by part a)}
+\end{aligned}
+$$
+
+## Reflection Principle for RW
+
+**Def** 
+1) Let $N_{n-1} (0, b+1)$ just represent the total of paths from $(0,0) \textrm{ to } (n-1, b + 1)$
+
+2) Let $N_{n-1}(0,b-1)$ represent # of paths from $(0,0)$ to $(n-1, b-1)$ which have crossed b, at some point n time.
+
+Therefore $(n-1, b-1)$ will be the reflected point of $(n-1, b+1)$ over line $y = b$, after the first crossing
+
+|
+|
+| **Proof**
+|
+| Let $N_n(a,c)$ = number of $n$-step paths from $(0,a)$ to $(n,c)$.
+| 
+| Claim: let $y=b$ be the horizontal level
+|       The number of $n$-step paths from $(0,a)$ to $(n,c)$ that ever hit $y=b$ is:
+$$
+N_n(2b-a,c)
+$$
+| 
+| Pick a path that crosses $y=b$
+| let $\Pi$ be a path from $(0,a)$ to $(n,c)$ that hits $y=b$ at least once
+| 
+| Find the firs time it hits
+|       Let 
+$$
+\tau = \textrm{min}\{t \ge 0 | \Pi (t) =b\}
+$$
+|       be the first time the path reaches level $b$
+| Reflect after $\tau$
+|       Construct a new path $\Pi^\star$ as follows:
+|           * For $t \le \tau, \Pi^\star (t) = \Pi (t)$ (no change before first hit)
+|           * For $t > \tau$, reflect vertically across $y=b$
+$$
+\Pi^\star (t) = 2b - \Pi(t)
+$$
+|           Geometrically this flips the portion of the path after time $\tau$ over the line $y=b$
+| After reflection, $\Pi^\star$ is a path from $(0, 2b-a)$ to $(n,c)$
+| Bijection:
+|         * The transformation $\Pi \rightarrow \Pi^\star$ is one-to-one: given $\Pi^\star$, you can find $\tau$ (the first time it reaches $y=b$ and flip back to $\Pi$)
+|         * This maps exactly the set of paths from $(0,a)$ to $(n,c)$ that crosses $y = b$ onto all paths from $(0, 2b-a)$ to $(n,c)$
+| Counting:
+|         Therefore:
+$$
+\begin{aligned}
+\# \{\Pi \textrm{ from } (0,a) \textrm{ to } (n,c) \textrm{ hitting } y = b\} = N_n(2b - a, c) \\
+\textrm{and} \\
+\# \{\Pi \textrm{ not hitting } y = b\} = N_n(a,c) - N_n(2b - a,c)
+\end{aligned}
+$$
+
+From class:
+
+$$
+\begin{aligned}
+\textrm{Let } \Pi \textrm{ be any path from } (0,0) \textrm{ to } (n-1, b+1) \\
+\textrm{(it has to cross b at least once). Let L be the last time it } S_n \textrm{ hits b.} \\
+\textrm{Define } \Pi^\star \textrm{ to be the new Path reflected on the line } y = b\\
+\textrm{There is a one to one correspondence between } \Pi \ \& \ \Pi^\star
+\end{aligned}
+$$
+
+|
+| **Ex**: Use the reflection principle to find the # of paths from $S_0 = 2$ to $S_15 = 5$,
+| which don't reach the line $y = 6$
+|
+| Sol: 
+|     Define event $A = \{\textrm{path between } (0,2) \ \& \ (15, 5) \textrm{ which does not hit } y = 6\}$
+|                       $A^C = \{\textrm{path which does hit } y = 6\}$
+|     $\Omega = A \cup A^C = \{\textrm{paths between } (0,2) \textrm{ to } (15,5)\}$
+|   Since $A \cap A^C \implies \# \Omega = \#A^C + \#A \implies \#A = \# \Omega - \#A^C$

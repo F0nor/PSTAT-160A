@@ -1,0 +1,141 @@
+---
+title: "Lecture 4 Stochastic Intro"
+author: "Felix Ngo"
+date: "2025-08-06"
+header-includes:
+  - \usepackage{amsmath}
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Stochastic Processes
+
+**Stochastic Process** is used to model time-dependent events. 
+
+Exs:
+
+1) Population Growth; stochastic process
+2) Financial markets (portfolio growth)
+
+|
+|
+
+**Def**: A sequence of random variables a stochastic process iff: $x_n = \textrm{ observed value at a time } n$
+
+Notation:$(X_t)_{t \in T}$ Where $T = \{ \textrm{time points}\} = \textrm{ index set}$
+
+Ex $T = (1,2) (X_t)_{t \in T}:$ sequence of data points, $x_t$, time length $(1,2)$
+
+|
+
+$T = \{1,2,3 \}; (X_t)_{t \in T}$: We $X_1, X_2, X_3$ where $t \in T$ is the time point.
+
+## 2 types of Stochastic Process)
+
+| 1) Discrete-Time Stochastic Process:
+|     when $T = \textrm{ finite or countable}$
+|     $T = \{1,3,5\} \implies (X_t)_{t \in T} \implies \textrm{ discrete-time sP}$
+|     $T = \mathbb{N} ; (X_t)_{t \in T} \implies X_0, X_1, X_2,...$
+
+| 2) Continuous Time SP(160B)
+|     T = uncountable
+|     $X(_t)_{t \in T}$: sequence of time-dependent data points over an uncountable set T.
+|     $T = (0,3); (X_t)_{t \in T} \implies \textrm{ continuous time SP}$
+
+## Graphing Discrete-Time SP
+
+| $\star \ T = \{ \textrm{time points}\}, (X_t)_{t \in T}$, 
+|     - Suppose $S = \{-1, 1\}$ (set of values $X_t$ can take)
+|     - $T = \mathbb{N}$
+|     Graph: $X_0 = 1, X_1 = -1, X_2 = -1, X_3 = 1$
+|     We graph Values of ($X_n$) vs time; time is x axis and values is y.
+|     Graph $(n, X_n)$
+
+### Ex: Random Walk
+
+| $\star$ Set up: Suppose you are an investor, you have an initial wealth. SO at each time point, your wealth can either decrease or increase by $1
+| $\star$ What is wealth at time $n$? This is a random walk, model change in wealth according to time.
+| $\star$ let $(S_n)_n$ be our random walk,
+|         At time 0 we have value $S_0$
+|         Let $S_0 = x$, $X_i$ = 1 w/ probability p | -1 w/ probability 1-p
+|               $S_1 = S_0 + X_1$
+|               $S_2 = S_0 + X_1 + X_2$
+|               $S_3 = S_0 + X_1 + X_2 + X_3$
+|               $S_n = S_0 + X_1 + X_2 + ... + X_n$
+|                     $= S_0 + \sum_{i=1}^n X_i \rightarrow$ (random walk at time $n$)
+|
+|
+
+#### Q1: Given a Random Walk w/ initial wealth, $S_0$, what's the probability that wealth icnreases or decreases by amount $k$, at time $n$?
+
+**Theorem**: Given a random walk $(S_n)_n$, the distribution is 
+$$
+P(S_n - S_0 = k) = \begin{cases}
+\binom{n}{1/2 (n+k)}p^{1/2(n + k) 1/2(n-k)}q & \textrm{ if n + k is even} \\
+0 & \textrm{ if n + k is odd}
+\end{cases}
+$$
+
+$$
+P(S_5 - S_0 = 5) = p^5 \\
+\textrm{Since, } P(\sum_{i=1}^5 S_i = 5)
+$$
+
+$$
+P(S_5 - S_0 = 3) \\
+\textrm{up moves } = 4\\
+\textrm{down moves } = 1 \\
+{5 \choose 4 }p^4(1-p)^1
+$$
+Note: ${5 \choose 4}$ is the number of possible paths, path choose up moves.
+
+
+
+**Proof**
+
+| Let r = # of up moves
+|      S = # of down moves
+| $\star$ By independence, $P(S_n - S_0 = k) = {n \choose r}p^{r}q^{s}$
+| $\star$ Eqn 1: $n = r + s$
+|     Eqn 2: $k = r-s$
+| combined: $n +k = 2r \implies r = \frac{n+k}{2}$ if $n+k$ is even
+| Solve for s: $s = \frac{n-k}{2}$
+|
+|
+| Ex: Let $(S_n)_n$ be a RV with $S_0 = 1$; $p=0.4$; & $q = 0.6$
+
+a) Find $P(S_3 = 2)$
+
+|         $\{S_3 = 2\} = \{S_3 - S_0 = 2 - S_0\} = \{S_3 - S_0 = 1\}$
+|         $P(S_3 = 2) = P(S_3 - S_0 = 1) = {3 \choose 1/2(3+1)}0.4^2 0.6^1$
+
+b) $P(S_4 = 2)$
+
+|         $\{S_4 = 2\} = P(S_4 - S_0 = 1) = 0 \textrm{ Since } n +k = 4 + 1 = 5 \textrm{ which is odd}$
+
+### Condiitional DIstribution of RW
+
+Q. How to compute the probability that $P(S_n = x | S_m = y)$?
+
+Wealth at time n, when we know for a fact that at time m it equals = y
+
+So, n > m
+
+$$
+\begin{aligned}
+& P(S_n = x | S_m = y) &&= P(S_n - S_m = X -y) \\
+\textrm{recall, } & S_n = \sum_{i=1}^n X_i + S_0 | && = P(\sum_{i=m -1}^n X_i \\
+& s_m = \sum_{i=1}^m X_i + S_0| && = x - y
+\end{aligned}
+$$
+
+**$\star$Special Case** : if p = q = 1/2, then RW is called symmetric
+
+Distribution: $P(S_n - S_0 = k) = \begin{cases} {n \choose 1/2(n+k)}p^{1/2(n+k})q^{1/2(n-k)} & \textrm{ if n + k is even} \\ 0 & \textrm{if n + k is odd} \end{cases}$
+
+Note: ${n \choose 1/2(n+k)}$ is the # of paths, $p^{1/2(n+k)}q^{1/2(n-k)}$ is the probability of path

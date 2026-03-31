@@ -1,0 +1,1534 @@
+---
+title: "Useful Notes"
+author: "Felix Ngo"
+date: "2025-08-11"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts=list(width.cutoff = 50)}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(kableExtra)
+```
+
+# Important Concepts
+
+## Chain Rule
+
+$$
+P(A \cap B \cap C) =  P(C | A \cap B) \cdot P(B | A) \cdot P(A)
+$$
+For conditional:
+$$
+P(A, B|C) = P(A|C) \cdot P(B|A,C)
+$$
+from definition:
+$$
+P(A, B|C) = \frac{P(A, B, C)}{P(C)}
+$$
+
+**Rule of thumb:**
+
+| When using chain rule on $P(A,B,C)$, find the order of events and it should break up as follows:
+
+$$
+P(A, B, C) = P(\textrm{first event}) \cdot P(\textrm{second event | first event}) \cdot P(\textrm{third event | first and second event})
+$$
+
+| We are calculating and accounting for all events (first, second, third).
+
+
+
+## Law of Total Expectation
+
+| General rule:
+|       If $A$ and $A^C$ form a partition of the probability space, then for any random variable $Y$,
+
+$$
+\begin{aligned}
+E[Y] &= E\left[E[Y |A ]\right]\\
+&= E[Y | A] \cdot P(A) + E[Y | A^C] \cdot P(A^C)
+\end{aligned}
+$$
+
+## Conditioning:
+
+We say that two disjoint events occur and make up the sample space. We take both events and multiply by their probability respectively and add them up.
+
+## Law of Total Probability
+
+$$
+\begin{aligned}
+P(A) = \sum_i P(A|B_i) P(B_i)
+\end{aligned}
+$$
+
+| where $B_i$ forms a partition of the sample space (they are mutually exclusive and form all of the sample space).
+|
+| To find probability $A$, you break it down into cases $B_i$, compute the probability of $A$ in each case, then weight by the probability of that case
+
+## Conditional factorization
+
+$$
+P(A|C) = \sum_{b} P(A|B=b, C) P(B=b | C)
+$$
+or 
+$$
+P(A| B \cap C) =\frac{P(A \cap B | C)}{P(B|C)}
+$$
+
+## Reflection Principle
+
+| **Def**: Let $N_{n-1}(0, b+1) =$ # of paths between $(0,0)$ and $(n-1, b+1)$
+|     $N_{n-1}^b (0, b-1) =$ # of paths between $(0,0)$ and $(n-1, b-1)$ but each path hits level b, at least once. 
+| $\star$ Lemma (reflection principle). $N_{n-1}(0, b+1) = N_{n-1}^b (0, b-1)$
+|
+| **Ex**: Suppose $(S_n)_n$ is a simple RW w/ $S_0 = 2$ and $S_{15} = 5$ Find the number of paths which don't hit $y= 6$
+| 
+| Sol: 
+|       $A = \{\textrm{paths between } (0,0) \rightarrow (15,5) \textrm{ which don't reach } y = 6\}$
+|       $B = \{ \textrm{paths between } (0,0) \rightarrow (15,5) \textrm{ which do reach } y = 6\}$
+|       $A \cup B = \{\textrm{paths between } (0,0) \rightarrow (15,5)\} = \Omega$
+|       Goal: #$A$, since $A \cap B = 0 \implies \# A = \# \Omega - \# B$
+|   # $\Omega$:
+$$
+\begin{aligned}
+P(S_15 - S_0 = 5-2) \\
+&= P(S_15 - S_0 = 3) \\
+&= {15 \choose 1/2(15+3)} x
+\end{aligned}
+$$
+
+|       Where ${15 \choose 1/2(15+3)}$ is the number of paths between points and $x$ is the probability of each path
+|
+|   # $B$: if we have a path in B, By reflection principle we reflected it to $(15,7)$. So the reflected path starts at $(0,2)$ and end $(15,7) \rightarrow P(S_{15} - S_0 = 7-2)$
+|     # $B$: ${15 \choose 1/2(15+5)} = {15 \choose 10}$
+|
+|
+|   Answer: ${15 \choose 9} - {15 \choose 10}$
+
+
+| **Ex** We can extend the reflection principle to:
+|       $N_{n-1}^b (0, b-l) = N_{n=1}(0, b+l)$
+|   $\star$Before: when $l = 1$
+|   path between $(0,0)$ and $(n-1, b-l)$ has to hit $y=b$    
+|
+|
+
+## Proof of $\alpha^n$
+
+Recall:
+
+$$
+\alpha^n = \alpha^{0}P^n
+$$
+
+| where the definition of $\alpha^0$ is the initial distribution of the starting states; the probability we start at the respective states that are ordered: 
+| $S = \{1,2\}$ then $\alpha^{0} = (3/4, 1/4)$ is the $P(\textrm{starts at 1}) = 3/4, P(\textrm{starts at 2} = 1/4)$
+|
+| So $\alpha^n$ is the vector of the distribution to be at the states at step $n$.
+|
+| **Prove $\alpha^n = \alpha^0P^n$**
+|
+| Base case: $n=0$
+
+$$
+\alpha^0 = \alpha^0P^0 = \alpha^0 I \checkmark
+$$
+This holds
+
+| Case: $n+1$
+|
+
+$$
+\begin{aligned}
+\alpha^{n+1} &= P(X_{n+1} = j\cap X_n = i) \\ 
+\textrm{ by law of total probability:} \\
+&= \sum_{i \in S} P(X_{n+1} = j | X_n = i) P(X_n=i) \\
+\textrm{Note: } \\
+\begin{array}{|c | c|} \hline P(X_0 = i ) = \alpha^0 & P(X_n =i ) = \alpha^n \\ 
+P(X_n = j | X_0 = i) = P^{n-0}_{i,j}& P(X_{n+1} = j | X_n =i) = P^{(n+1)-n}_{i,j} \\\hline \end{array} \\
+&= \sum_{i \in S} \alpha^n_i P^{(n+1)-n}_{i,j} \\
+\end{aligned}
+$$
+
+| By definition of matrix multiplication, this is a row vector $\alpha^n$ multiplying a matrix $P$
+| 
+
+$$
+\begin{aligned}
+\Rightarrow \alpha^{n+1} &= \alpha^nP \\
+\textrm{apply inductive hypothesis: } \\
+&= \left(\alpha^0P^n\right)P \\
+\alpha^{n+1} = \alpha^0P^{n+1} \checkmark
+\end{aligned}
+$$
+
+| This identity holds and makes sense. This completes the proof
+|
+| Therefore, $\alpha^n = \alpha^{n-1}P$ will hold as well
+
+## Communication
+
+**Def** A state $j$ is 
+| 1) Recurrent, if $f_j = P(T_j < \infty | X_0 =j) =1$ (we can guarantee a return in finite time)
+| 2) Transient if $f_j < 1$ (not guaranteed to return)
+
+### Identifying communication classes
+
+| Each class has at least the initial state as an entry even if it does not communicate with itself, additional entries are states that communication mutually.
+|
+| Steps:
+| 1. Pick a state $i$
+| 2. start the class with $i$
+| 3. add any other state $j$ iff $i \leftrightarrow j$
+
+| 1. Example setup
+| 
+| State space: 
+| $\{1,2,3\}$
+| 
+| 1 can reach $2$ and $3$ (positive probability, one step)
+| $3$ cannot go to $2$
+| $3$ can reach to $1$ 
+| 
+| 2. Check mutual communication
+| 
+| Step $1: 1 \leftrightarrow 2$?
+|
+| 1 can reach 2 (yes)
+|
+| Can 2 reach 1? Let’s assume yes for now $\to 1 \leftrightarrow 2$
+| 
+| Step $2: 1 \leftrightarrow 3$?
+| 
+| 1 can reach 3 (yes)
+|
+| Can 3 reach 1?  yes $\to 1 \leftrightarrow 3$
+|
+| Step $3: 2 \not \to 3$?
+| 
+| Can 2 reach 3? Possibly yes via $1 (2 \to 1 \to 3)$
+|
+| Can 3 reach 2? No ($3 \to 2$ has probability $0$, and if 3 cannot reach 2 via any other path) $\to 2 \leftrightarrow 3$? No
+| 
+| 3. Forming communication classes
+|
+| Class 1: $\{1,2\}$
+|
+| $1 \not \leftrightarrow 2$ (mutually reachable)
+|
+| 3 is not included because 3 cannot reach 2
+| 
+| Class 2: $\{3\}$
+|
+| 3 cannot communicate with 2
+|
+| 3 may communicate with 1, but because 2 is in class 1 and communication requires mutual reachability with everyone in the class, 3 cannot join class 1
+|
+| So the communication classes are:
+
+$$
+C_1 = \{1,2\}, C_2 = \{3\}
+$$
+
+| 
+| 4. Key subtlety
+|
+| Direct transition $\ne$ communication: communication depends on any finite-length path of positive probability, not just one step.
+|
+| Mutual communication is transitive within a class. If $1  \leftrightarrow 2$ and $2  \leftrightarrow 3$, then $1  \leftrightarrow 3$, so all three would be in the same class.
+|
+| Here, $3$ cannot reach $2 \to$ breaks transitivity $\to 3$ forms its own class.
+
+## Periodicity
+
+
+Def(periodicity) A period of a state $i$, is the greatest common divisor of all possible return times w/ strictly pos. probability
+|
+| Notation: $d(i).$ If $d(i) = 1$, then the state is aperiodic
+| If $d(i) > 1$, then the state is periodic
+|
+| $\star$ Periodicity, transience and recurrence are all class properties!
+
+## Irreducible
+
+**Def:** If our MC has only *one* communication class, it's **irreducible**
+| which tells us that all states communicate
+
+## Regular Transition Matrix
+
+**Def**: A matrix $P$ is said to be regular if there exists some $n \in \mathbb{N}$ such that $P^n > 0$
+|
+| **Ex:** $P = \begin{pmatrix} 1/2 & 1/4 & 1/4 \\ 1/4 & 1/2 & 1/4 \\ 0 & 1/4 & 3/4 \end{pmatrix}$
+| Is $P$ regular? 
+| $P \not > 0$ but $P^2 > 0$
+| $\Rightarrow$ We get that $P$ regular matrix
+|
+| **Ex:** $P = \begin{pmatrix}0 & 1\\ 1 & 0 \end{pmatrix}$
+|
+| $P^2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}; P^3 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}; P^4 = \ldots$
+|
+| $\not \exists n$ s.t $P^n > 0 \Rightarrow P$ is not regular
+|
+| **Thm** Suppose $(X_n)_n$ is a MC whose $P$ is regular. Then, the limitation distribution has to exist, it equals the unique stationary distribution: $\lambda = \pi$
+
+# Weeks 1-2
+
+
+## 120A Review
+
+Rule: $P(A \cap B | C) = P(A | B \cap C) P(B |C)$
+
+### S3 Joint Distributions (2-var case)
+
+| Set-up. We have two RVs X & Y,
+|  $X: \Omega \rightarrow S_x \ \& \ Y: \Omega \rightarrow S_y$
+| Take $(X,Y): \Omega \rightarrow S_x \times S_y \ (\textrm{ Cartesian Product}) \\ = S_{x \times y}$
+| The random vector of (X, Y) with $S_{xy}$
+
+Ex: 
+$$
+X \sim U(0,1), Y \sim U(0,1) \\
+S_x = (0,1), S_y = (0,1)
+$$
+Take the vector (X, Y) what's $S_{x \times y}$?
+
+| Ex 2: 
+|  X has support {1, 2}
+|  Y has support {2,3}
+| Support of (X,Y) $S_{x \times y} = \{ (1,2), (1,3), (2,2), (2,3) \}$
+
+### Properties concerning joint distribution 
+
+(discrete case, $\sum \rightarrow \int$ in continuous case)
+
+Fix $(X,Y) \in S_{x \times y}$
+
+- Prob @: Joint mass function, Notation $P_{x,y} (x,y)$
+- Prob $\le x$ and $\le y$ cumulative joint distribution; Notation $F_{x,y}(x,y) = P(X \le x, Y \le y)$
+
+
+| - Prob of $A \le S_{x \times y} \sum_{(x,y) \in A} P_{x,y}(x,y)$
+| - Marginal Distributions:
+|  - $P_x(x) = \sum_{y \in S_y} P_{x,y}(x,y) (\textrm{ sum over "other variable"})$
+|  - $P_y(y) = \sum_{x \in S_x} P_{x,y}(x,y) (\textrm{ sum over x})$
+
+### S1: Conditional Probability
+Def: Two events, A & B, if we are interested in the probability of A, when $\Omega$ is shrunk to B, $P(A|B) = P(\textrm{event A occurs when event B has occured}) \\ = \frac{P(A \cap B)}{P(B)}$
+
+Two ways to compute:
+$$
+P(A \cap B) = P(A|B)P(B) = P(B|A)P(A) \\
+P(B|A) = \frac{P(A \cap B)}{P(A)} = P(B|A)P(A)
+$$
+
+Independence:
+Def events A & B are independent, if outcome A doesn't affect outcome in B
+
+$P(A \cap B) = P(A)P(B)$
+When A & B are independent, $P(A|B) = \frac{P(A \cap B)}{P(B)} = P(A)$
+
+
+### S2 Conditoinal Distributions
+
+Def: Given two random variables X & Y,
+$$
+P(X = x | Y = y) \ \ \forall x \in S
+$$
+represents the conditional distribution X given Y (values change depending on Y)
+
+**Equation**: $P(X = x | Y = y) = \frac{{P(X = x, Y = y)}}{P(Y=y)}$
+
+Ex Suppose X & Y with the following joint support, 
+$$
+S_{X \times Y} = \left\{(x,y) | x,y \in \mathbb{Z}, |x| + |y| \le 2 \right\}
+$$
+Each outcome is equally likely
+
+a) Graph B write $S_{X \times Y}$ the tuples for $S_{X \times Y}$:$S_{X,Y} = \left\{(0,0), (0,2), (1,1), (0,-2), (-1,-1),... \right\}$ We will have 13 points and it will look like a diamond on a cartesian graph
+
+2) Find the joint density of X & Y
+
+$$
+P_{X,Y}(x,y) = \left\{\frac{1}{13} \forall x, y \in \int x\times y \\ 0 \ o.w\right\}
+$$
+
+3) ind the $P(X = x | Y = 1) \forall x \in S$
+$$
+= \frac{P(X = x, Y = 1)}{P(=1)} = \frac{}{3/13}
+$$
+
+- $P(Y=1) = \sum_{x \in S} P(X,1) = P(1,1) + P(0,1) + P(-1,1) = \frac{3}{13}$
+- $x=1: P(X = 1 | Y = 1) = \frac{P(X=1, Y=1)}{3/13} = \frac{1/13}{3/13} = 1/3$
+- $x=-1 : P(X = 1 | Y = 1) = \frac{P(X=-1, Y=1)}{3/13} = \frac{1/13}{3/13} = 1/3$
+- $x = 0: 1/3$ (same above)
+
+### S3, Conditional Expectation (Version 1)
+
+#### Version 1: Condition on the events $\left\{Y = y\right\}$
+
+Def:Given two random variables (discrete), 
+$$
+E[X | Y = y] = \sum_{x \in S_x} x \cdot P(X = x | Y = y) = \textrm{is a function of y}
+$$
+
+
+Ex (In previous ex) find $E[X | Y = 1]$
+
+$$
+E[X | Y = 1] 1\cdot P(X = 1 | Y = 1) + 0 \cdot P(X = 0 | Y = 1) + -1 \cdot P(X = -1 | Y = 1) \\
+= 1/3 + 0 - 1/3
+= 0
+$$
+
+#### Version 2 (Conditional Expectation)
+
+Condition on a RV Y
+
+Def: Suppose we have two RVs X & Y, we can compute the $E[X | Y]$ as a random variable (Y is no longer fixed)
+
+**Important Point** $E[X | Y] = g(y) \textrm{ where Y is random}$
+
+- To find $E[X | Y]$: First fix $y \in \int y$
+- Compute: $E[ X | Y = y] = g(y)$
+- Substitute y for Y
+
+Ex: Assume $X \sim Bin(Y, p)$ where Y is an integer - valued RV with mean 6
+
+a) Find $E[X | Y = 10]$
+
+expectation of Binomial: $np$
+
+sol: 
+$$
+E[X | Y =10] = 10p
+$$
+Other approach:
+$$
+E[X | Y = 10] = \sum_{x \in S_x} x \cdot P(X = x | Y =10) \\
+= \sum_{x=0}^{10} P(X = x | Y 10) \\
+= \sum_{x=0}^{10} (\frac{10}{x})p^x (1-p)^{10 - x}
+$$
+
+b) Find $E[X | Y]$
+First find $E[X | Y = y] = yp$
+- $E[X | Y] = Y \cdot p = g(Y)$
+
+**Independence**: If X & Y are independent
+$E[X | Y] = E[X]$
+
+**Property**: Law of total Expectation:
+
+For any RVX: $E[X] = E\left[E[X | Y] \right]$ (rhs is tower property)
+
+Note: 
+$$
+\begin{aligned}
+E[X |Y ] = g(Y)\\
+E[E[X|Y]] = E[g(Y)]]
+\end{aligned}
+$$
+
+Ex: $X \sim Bin(Y, P)$; Y is an integer valued RV w/ mean 6
+
+Find $E[x]$ 
+$$
+= E[E[X | Y] ] = E[ Y \cdot p]\\
+=pE[Y] \\
+= p6
+$$
+
+### V3: Conditional Expectation
+
+**Def**: Given an event A, with P(A) > 0, the $E[X | A] = \frac{1}{P(A)}E[X \cdot \mathbb{I}_A]$
+
+**Note** Given A, $\mathbb{I}_A$ = 
+
+- 1 if A occurs
+- 0 if A does not occur
+
+Ex: X = number of miles you ru
+
+| $X \sim U(0,20)$
+|  $A = \{X \in (10, 20) \}$
+|  $E[X] = 10$
+|  $E[X | A] = \frac{1}{P(A)}$
+| $E[x \cdot \mathbb{I}_A] = \frac{\frac{1}{20-10}}{20-0} \cdot E[x \cdot \mathbb{I}_A]$
+| $= 2E[x \cdot \mathbb{I}_A]$
+
+Recall $E[g(X)] = \int_{x \in S} g(x) f_x(x)dx$
+
+$$
+\begin{aligned}
+g(x) &= x \cdot \mathbb{I}_{x \in (10,20)}\\
+&= x \cdot 1 (\textrm{if } x \in (10,20)) | 0 (o.w)\\
+&= \int_A x \cdot 1 f_x(x)dx + \int_A x \cdot 0 f_x(x) dx \\
+&= \int_{10}^{20} x \cdot \frac{1}{20} dx  \\
+&= \frac{1}{20} \int_{10}^{20} xdx
+\end{aligned}
+$$
+
+### Law of Total Expectation (V3)
+
+**Def** Given a partition $A_1, A_2,..$ of $\Omega$ for any RV X
+
+(recall partition means disjoint: $A_j \cap A_i = 0\\ A_j \cup A_i = \Omega$
+
+$$
+E[X] = \sum_{i=1}^{\infty} E[X | A_i ] P(A_1)
+$$
+
+**Ex**: Suppose you flip a fair coin. Find the expected # of flips until we reach two heads in a row:
+
+Answer
+
+X: the total # of flips until 2 heads appear
+
+Goal: Find $E[X]$ (try to condition to simplify sol)
+
+$\Omega = \{\textrm{tuple of flips until 2 heads appear}\} \\ (H,H) \in Omega, (T,T, H,H) \in \Omega$
+
+$A_1 = \{\textrm{first toss is tail}\} \\ A^* = \{\textrm{first toss is a head}\} \\A^2 = \{\textrm{first toss is head second toss is tail}\} \\ A^3 = \{\textrm{first toss is head, second toss is head}\}$
+
+$$
+E[X] = E[X | A_1] P(A_1) + E[X | A_2] P(A_2)+ E[X |A_3] P(A_3)
+$$
+
+| $P(A_1) = 1/2 \\ P(A_2) = (1/2)^2 \\ P(A_3) = (1/2)^2$
+
+
+| $E[X | A_3 ] = 2 \\ E[X | A_1] = 1 + E[X]$ 
+|      (first toss is tails and then the experiment repeats itself) 
+
+
+| $E[X | A_2] = 2 + E[X]$ 
+|      (first two tosses and then the experiment repeats)
+
+final:
+$$
+E[X] = (1 + E[X]) \frac{1}{2} + (2 + E[x])\frac{1}{4} + 2(\frac{1}{4})
+$$
+solving for $E[X] = 6$
+
+|
+|
+
+**Ex** Bob goes to the pizza Parlor everyday he. He grabs a pizza with toppings: {pineapple, pepperoni, pepper, jalepenos, olives}. He picks them uniformly by random
+
+On the day that Bob picks pineapple topping Find the expected number of prior days where he picked pepperoni.
+
+X: the day that Bob picked pineapple topping
+Y: # of days Bob got pepperoni before pineapple.
+
+Goal: $E[Y]$
+
+|
+$$
+\begin{aligned}
+E[Y] &= E[E[Y | X]] \\
+& =  \sum_{x \in S} E[Y | X = x] P(X = x) \\
+\end{aligned}
+$$
+Note: Law of total expectation is applied where ) A_x = {X = x}}
+
+|
+
+$\star$Find E[Y | X = x]
+
+Since we are looking for x amount of days until Pineapple is chosen, this is a Binomial distribution. So, $Bin(x, \frac{1}{4})$ 
+
+|
+
+Since $Y | X = x \sim Bin(x, \frac{1}{4}) \\ E[Y | X = x] = \frac{x}{4}$
+
+$\star P(X = x) = (\frac{4}{5})^{x-1}(\frac{1}{5}) \sim geom(\frac{1}{5})$
+$$
+E[Y] = \sum_{x=1}^{\infty} \frac{x}{4} \cdot (\frac{4}{5})^{x-1}(\frac{1}{5})\\
+= \frac{1}{4} \sum_{x=1}^{\infty} x(\frac{4}{5})^{x-1}(\frac{1}{5}) = \frac{1}{4} \cdot (\frac{1}{5}) \\
+= \frac{5}{4}
+$$
+
+
+## Random Walks
+
+### 2 types of Stochastic Process)
+
+| 1) Discrete-Time Stochastic Process:
+|     when $T = \textrm{ finite or countable}$
+|     $T = \{1,3,5\} \implies (X_t)_{t \in T} \implies \textrm{ discrete-time sP}$
+|     $T = \mathbb{N} ; (X_t)_{t \in T} \implies X_0, X_1, X_2,...$
+
+| 2) Continuous Time SP(160B)
+|     T = uncountable
+|     $X(_t)_{t \in T}$: sequence of time-dependent data points over an uncountable set T.
+|     $T = (0,3); (X_t)_{t \in T} \implies \textrm{ continuous time SP}$
+
+### Graphing Discrete-Time SP
+
+| $\star \ T = \{ \textrm{time points}\}, (X_t)_{t \in T}$, 
+|     - Suppose $S = \{-1, 1\}$ (set of values $X_t$ can take)
+|     - $T = \mathbb{N}$
+|     Graph: $X_0 = 1, X_1 = -1, X_2 = -1, X_3 = 1$
+|     We graph Values of ($X_n$) vs time; time is x axis and values is y.
+|     Graph $(n, X_n)$
+
+### Conditional Distribution of RW
+
+| $\star$ How to compute $P(S_n = y | S_m = x)$ for $m < n$
+|     Claim 1: $P(S_n = y | S_m = x) = P(S_n - S_m = y-x)$
+|     Claim 2: Process only depends on "difference in time" $P(S_n - S_m = y-x) = P(S_{m-n} - S_0 = y - x)$ difference in time is $m - n$ 
+| 
+| **Proof**:
+$$
+\begin{aligned}
+S_n - S_m &= (S_0 + \sum_{i=1}^n X_i) - (S_0 + \sum_{i=1}^m X_i)\\
+&= \sum_{i=1}^nX_i - \sum_{i=1}^m X_i \\
+&= (X_1 + X_2 + .. + X_m + X_{m+1}  + ... + X_n) \\
+\textrm{eliminate } (X_1 + ... + X_m) \\
+&= X_{m+1} + ...  X_n = \sum_{i=m+1}^n X_i \\
+\textrm{distribution } = \sum_{i=1}^{n - m} X_i (\textrm{ dist } X_i\textrm{'s are iid}) \\
+&= S_{n-m} - S_0 \\
+\textrm{This proves Claim 2}
+\end{aligned}
+$$
+
+| 
+| **Ex**: Let $(S_n)_n$ a random walk starting at 1 $(S_0 = 1)$ w/ $p = 0.4$ and $q = 0.6$ Compute the following probabilities
+
+### Symmetry
+
+**$\star$Special Case** : if p = q = 1/2, then RW is called symmetric
+
+Distribution: $P(S_n - S_0 = k) = \begin{cases} {n \choose 1/2(n+k)}p^{1/2(n+k})q^{1/2(n-k)} & \textrm{ if n + k is even} \\ 0 & \textrm{if n + k is odd} \end{cases}$
+
+Note: ${n \choose 1/2(n+k)}$ is the # of paths, $p^{1/2(n+k)}q^{1/2(n-k)}$ is the probability of path
+
+$$
+\begin{aligned}
+(S_2 = 3, S_5 = 0) \\
+\textrm{recall, } P(A \cap B) = P(B|A) P(A) \\
+B = \{S_5 = 0\}; A = \{S_2 = 3\} \\
+\implies P(S_5 = 0 | S_2 = 3) P(S_2 = 3) \\
+= P(S_5 - S_2 = 0-3) P(S_2 =3) \\
+= P(S_5 - S_2 = -3) P(S_2 - S_0 = 3 3 -S_0) \\
+= P(S_5 - S_2 = -3) P(S_2 - S_0 = 2) \\
+= P(S_3 - S_0 = -3)P(S_2 - S_0 = 2)
+\end{aligned}
+$$
+
+$$
+{3 \choose 0 }p^0q^3 \cdot {3 \choose 2}p^2q^0 \textrm{ w/ } p = 0.4, q=0.6
+$$
+
+### T distribution
+
+# Week 3-4
+
+
+## First Passage Times (RW)
+
+| **Set-Up** Suppose you are interested in the first time our process reaches $y=b$  (assume $S_0 = a$)
+|
+| Define, $T_{ab} =$ first passage time $(S_0 = a)$
+|                     $= \textrm{min}\{n > 0 | S_n = b\}$(assuming we start at a)
+
+Useful for gambling prospects since you want to know if you will lose, win all your money...
+
+### Distribution of $T_{0b}$
+
+| **Theorem**: Define $F_{0b}(n)$ to be the distribution of $T_{0b}$.
+|       Then, $P(T_{0b} = n) = \frac{b}{n}P(S_n = b)$
+|
+| Proof: 
+|       $\{T_{0b} = n\}$ given start at 0, the first time $S_n = b$ happens at time n
+|       $T_{0b} \{T_{0b} = n\} = \{X_n =1, \textrm{ path between } (0,0) \& (n-1 ,n-1) \textrm{ cannot reach } b\}$
+|       $P(T_{0b} = n) = P(X_n = 1)P((0,0) \rightarrow (n-1, b-1)$ which does not hit $b$)
+|       $= P \cdot P((0,0) \rightarrow (n-1, b-1)$ which does not hit $b$)
+|       $= P \cdot P(C)$
+|
+|       $\star P(C) = \# C \cdot P(\textrm{each path } (0,0) \rightarrow (n-1, b-1)$
+|       $\# C:$ (Previous example)
+|                 # between $(0,0)$ and $(n-1, b-1)$ $-$ # between $(0,0)$ and $(n-1, b+1)$ 
+|       $= {n-1 \choose 1/2(n-1 + b-1)} - {n-1 \choose 1/2(n-1 + b+1)}$
+|       $= \left[{n-1 \choose 1/2(n+b) -1} - {n-1 \choose 1/2(n+b)}\right]p^{1/2(n+b)-1}q^{1/2(n-b)}$
+|       Combining it all,
+|       $= \left[{n-1 \choose 1/2(n+b) - 1} - {n-1 \choose 1/2n+b)}p^{1/2(n+b)}q^{1/2(n+b)}\right]$ 
+|       Simplify using Pascal's Theorem
+|       $= \frac{b}{n}{n \choose 1/2(n+b)}p^{1/2(n+b)}q^{1/2(n-b)}$
+
+### Distribution of Maximum
+
+| **Set-up**: Suppose we have a RW $(S_0 = 0)$, how to compute $P(\textrm{max }_{1 \le i \le n} \ S_i \ge k)?$ 
+|
+| Sol: to find $P(\textrm{max } S_i \ge k) = P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n \ge k) + P(\textrm{max }_{1 \le i \le n} S_n \ge k, S_n < k)$ We used law of Total Probability
+| (Partition $A_1 = \{S_n \ge k\}, A_2 = \{S_n < k\}$)
+|
+|
+| (1): $P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n \ge k) = P(S_n \ge k)$
+|     Q: If $A \subset B$ then $P(A \ cap B) = P(A)$
+|         if $A \subset B$: if A is true, then B is true
+|
+| (2) $P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n < k) = \sum_{l=1} P(\textrm{max }_{1 \le i \le n} S_n \ge k, S_n = k-l)$ 
+|         if $S_n < k$, then $S_N = k-1$ or $S_n = k-2, S_n = k-3...$
+|     $\star$ Each term: $P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n = k-l), l > 1$
+|       This means  that we start at 0 $(S_0 = 0)$ and that at $S_n$ we arrive at $(n, k-l)$. At some point in the path we reach or cross the line at $y = k$. Because of the reflection principle, if we reflect it the reflected point over k will be $(n, k + l)$
+|       Due to the principle: $= P(S_n > k-l)$
+
+ $\star$ Suppose our RW is symmetric and $S_0 = 0$ Then, $P(\textrm{max}_{1 \le i \le n}S_i \ge k) = P(S_n \ge k) + P(S_n > k)$
+|
+| **Proof**
+$$
+\begin{aligned}
+\{\textrm{max}_{1 \le i \le n}S_i \ge k) = \{\textrm{max}_{1 \le i \le n}S_i \ge k \cap S_n \ge k\} \cup \{\textrm{max}_{1 \le i \le n} S_i \ge k \cap S_n < k\} \\
+\Longrightarrow P(\textrm{max}_{1 \le i \le n}S_i \ge k) = P(\textrm{max}_{1 \le i \le n}S_i \ge k,
+S_n \ge k) + P(\textrm{max}_{1 \le i \le n}S_i \ge k, S_n < k)\\
+\textrm{If the end point, }(S_n), \textrm{ is at least k, then the max must be at least k as well. So remove for redundancy: max}_{1 \le i \le n}S_i \ge k \\
+= P(S_n \ge k) + P(\textrm{max}_{1 \le i \le n}S_i \ge k, S_n <k) \\
+\star P(\textrm{max}_{1 \le i \le n}S_i \ge k, S_n <k)
+\end{aligned}
+$$
+
+| Claim 1: max$_{1 \le i \le n} S_i \ge k \Longleftrightarrow T_{0k} \le n$
+$$
+\begin{aligned}
+&= P(T_{0k} \le n, S_n < k) \\
+&= \sum_{l =1} P(T_{0k} \le n, S_n = k-l) \\
+\textrm{by symmetry and reflexive principle:} \\
+&= \sum_{l=1}P(S_n = k+l)
+\end{aligned}
+$$
+
+Final:
+
+$$
+\begin{aligned}
+= P(max_{1 \le i \le n}S_i \ge k) &= P(S_n \ge k) + \sum_{l=1}P(S_n = k+l) \\
+&= P(S_n \ge k) + P(S_n > k) \\
+\textrm{For symmetric walk:} \\
+&= 2P(S_n \le k) - P(S_n = k)
+\end{aligned}
+$$
+
+
+## Markov Chains
+
+### Properties of MCs
+
+| Assume $(X_n)_n$ is a MC with state space $S$
+| 1) This sequence is time homogeneous
+$$
+\forall n \in \mathbb{N}; P(X_{n+1} = j | X_n = i) = P(X_1 = j | X_0 - i)
+$$
+$\Rightarrow$ conditional probabilities are independent from n
+
+| $\star$ Assume that $(X_n)_n$ is time homogeneous unless otherwise stated
+|
+| 2) Transition Probabilities:
+|
+|  **Def**: $P(X_1 = j | X_0 = i)$ is called the one step transition Probability between i and j.
+| Notation: $p_{i,j} = P(X_1 = j | X_0 = i)$
+| $\Rightarrow$ One step transition matrix P. Every $P_{[i,j]} = p_{i,j}$ ($i^{th}$ row and $j^{th}$ column)
+|
+| Property P is a stochastic matrix, 
+| 1) All entries $P_{i,k} \ge 0$
+| 2) Rows add up to 1: $\sum_{j \in S} P_{i,j} = 1$
+|
+|
+| **Proof 1)** Since $P_{i,j}$ is a probability $\ge 0$
+|            **2)** $\sum_{j \in S} P_{ij} = \sum_{j \in S} P(X_1 = j | X_0 = i)$
+$$
+\begin{aligned}
+\stackrel{\textrm{def of conditional}}{=} \sum_{j \in S} \frac{P(X_1 = j \cap X_0 = i)}{P(X_0 = i)} \\
+= \frac{1}{P(X_0 = 1)} \sum_{j \in S} P(X_1 = j \cap X_0 = i) \\
+\textrm{by law of total probability }\\
+= \frac{1}{P(X_0 = i)} \cdot P(X_0 = i) = 1
+\end{aligned}
+$$
+
+| Ex 1) (Continued) What is $P$?
+|         **Def:** $P$ is $|S| \times |S|$; have a $2 \times 2$ matrix
+$$
+\begin{aligned}
+P_{0,0} = P(X_1 = 0 | X_0 = 0) \\  
+&= P(X_1 = 0) = 1-p \\
+P_{1,1} = P(X_i = 1 | X_0 = 1) \\
+&= P(X_1 =1) = p
+\end{aligned}
+$$
+$$
+\begin{array}{c|c|c}
+& 0 & 1 \\ \hline 
+0& 1-p & p \\
+1 & 1-p & p
+\end{array}
+$$
+The add up to 1. This is our $2 \times 2$ matrix
+
+### N - Step Transition Probabilities
+
+| $\star$ How to find $P(X_{n + m} = j | X_n = i)$? For $m > 0$
+| Ex: Suppose MC $(X_n)_n$ = describes the weather in SB w/ $S = \{r,s,c\};$ $r =$ rain, $s =$ snow, $c =$ clear
+$$
+P = 
+\begin{array}{c|c|c|c}
+& S & R & C \\ \hline
+s & .2 & .6 & .2 \\
+r & .1 & .8 & .1 \\
+c & .1 & .6 & .3
+\end{array}
+\\P_{s,S} = 0.2 
+$$
+$$
+P(X_2 = s | X_0 = r)
+$$
+Our time is 2. What is the probability that it snows on day two given that it rained on day 0. In order to compute we condition on the first day:
+
+$$
+\begin{aligned}
+P(X_2 = s | X_0 = r) = \\=  P(X_2 = s, X_1 = r | X_0 = r) + P(X_2 = s, X_1 = c | X_0 = r) + P(X_2 = s, X_1 = s | X_0 = r) \\
+= P(X_2 = s | X_0 = r, X_1 = r) P(X_1 = r | X_0 = r)
+\\+ P(X_2 = s | X_1 = c, X_0 = r) P(X_1 = c | X_0 = r) 
+\\+ P(X_2 = s | X_1 = s, X_0 =r) P(X_1 = s | X_0 = r)
+\end{aligned}
+$$
+
+Rule: $P(A \cap B | C) = P(A | B \cap C) P(B |C)$
+
+Solve terms:
+$$
+\begin{aligned}
+T1: P(X_2 = s | X_0 = r. X_1 =r) \\
+\textrm{By Markov Property:} \\
+= P(X_2 = s | X_1 = r) \\
+\textrm{time homogeneous} \rightarrow \ = P(X_1 = s | X_0 = r ) \\
+= P_{r,s}
+\end{aligned}
+$$
+
+
+
+**Def** A sequence of RVs $(X_n)_n$ is called a MC if,
+$$
+P(X_{n+1} = j | X_0 = i_0, X_1 = y, \ldots , X_n = i) \\
+= P(X_{n_1} = j | X_n = i)
+$$
+**Def:** n-step transition prob:
+$$
+P(X_n=j | X_0 = i) = [P^n]_{[i,j]}
+$$
+
+## Marginal Distribution of $(X_n)_n$
+
+**Def:** Given a sequence of RVs $(X_n)_n$, the marginal distribution of $X_n, P(X_n = i) \forall i \in S$
+
+Notation:
+
+$$
+\begin{aligned}
+\alpha^{(n)} &:= \textrm{vector} \Rightarrow [\alpha^{(0)}P^n] \\
+\alpha^{(0)} &:= \textrm{initial distribution of } (X_n)_n
+\end{aligned}
+$$
+
+| which means $\alpha^{(0)}$ is the probabilities of starting at state $j \in S$ where S is the state space. 
+| $\star$ How to find $\alpha^{(n)}$ for any $n \in \mathbb{N}$, given $\alpha^{(0)}$ and $P$?
+| 
+| Claim: $[\alpha^{(n)}]_{[i]} = [\alpha^{0} \times P^n]_{[i]}$ 
+|
+| $\Rightarrow$ Proof: Goal: $(X_n = i)$ for any $i \in S$.
+
+So we condition on all possible states
+$$
+\begin{aligned}
+&= \sum_{j \in S} P(X_n = i \cap X_0 = j) \\
+&= \sum_{j \in S} P(X_n = i | X_0 = j)P(X_0 = j) \\
+&= \sum_{j \in S} P^n_{[j,i]} \alpha^0_{[j]} \\
+&= \sum_{j \in S} \alpha^0_{[j]}P^n_{[j,i]} \\
+&= [\alpha^0 \cdot P^n]_{[i]}
+\end{aligned}
+$$
+dimensions of $\alpha$ is $\alpha = 1 \times |S|$ matrix
+
+| Ex) Let $(X_n)_n$ be a MC. $S=\{1,2,3\}$
+| $P = \begin{pmatrix} .1 & .3 & .6 \\ 0 & .4 & .6 \\ .3 & .2 & .5\end{pmatrix} \& \ \alpha^0 = (.2, .3, .5)$
+|
+| Compute:
+| a) $P(X_0 = 3| X_1 = 1) = \frac{P(X_0 = 3, X_1 = 1)}{P(X_1 = 1)}$ 
+$$
+\begin{aligned}
+&= \frac{P(X_1 = 1 |X_0 = 3)P(X_0 = 3)}{P(X_1 = 1)}\\
+\textrm{we find } P(X_1 = 1 | X_0 = 3) \textrm{ by looking at the matrix}\\
+\textrm{we look at row 3 and end at column 1}\\
+&= \frac{.3P(X_0 = 3)}{P(X_1 = 1)} = \frac{.3 \times .5}{P(X_1 =1)}\\
+\star n = 1 \cdot [\alpha^0 P^1]_{[1]}
+\end{aligned}
+$$
+
+
+| Find $\alpha^0 P^1 = (.2,.3,.5)P^1$
+| We find the first entry of that vector
+|
+| How to find $[\alpha^0]_{[1]}$?
+| Since it's 1 at the subscript we take the first column:
+| $(.2,.3,.5) \cdot \begin{pmatrix} .1 \\ 0 \\.3 \end{pmatrix}$
+| $\Rightarrow .2 (1) + .3(0) + .5 (.3) = .02 + .15 = .17$
+|
+| The superscript on $\alpha^0$ is the time
+| The subscript $[]_{[1]}$ is the state
+| 
+| Our final answer:
+$$
+= \frac{0.15}{0.17} = \frac{15}{17}
+$$
+
+| Ex 2) Let $(X_n)_n$ be a MC with $S = \{1,2,3\}$
+| $P = \begin{pmatrix}3/10 & 2/10 & 5/10 \\ 1/10 & 7/10 & 2/10 \\ 2/10 & 4/10 & 4/10 \end{pmatrix} \& \ \alpha^0 = (1/4,1/2,1/4)$
+| a) $P(X_2 = k) \forall k \in S_2$
+| $P(X_2 = k) = [\alpha^{(0)} \cdot P^2]_{[k]}$
+|
+| $\alpha P^2$
+| $P^2 = \begin{pmatrix} .21 & .4 & .39 \\ .14 & .59 & .27 \\ .18 & .48 & .34\end{pmatrix}$ 
+| $P^2_{[i,j]} = {ith \ row \choose of \ P} \cdot {jth \ column \choose of \ P} \Rightarrow (1/4,1.2,1/4)P^2$
+|                                                                                 $\Rightarrow (.1675, .515, .3175)$
+| Remember, the power is the time, and the entries in the matrix are the states:
+|
+| Martinal Distribution of $X_2$:
+$$
+.1675 = P(X_2 = 1) \\
+.515 = P(X_2 = 2) \\
+.3715 = P(X_2 = 3)
+$$
+
+b) Find $E[X_2] = 1(.1675) + 2(.515) + 3(.3715) = 2.15$
+
+| Ex) Let $Y_1, Y_3, Y_5$ is a sequence of RVs, 
+| Independent $\rightarrow P(Y_{2k+1} = 1) = P(Y_{2k + 1} = -1) = 1/2 \forall k \ge 1$
+| Let $1/2, 1/4, \ldots$ satisfy, $Y_{2k} = Y_{2k-1} \times Y_{2k + 1}$
+
+| a) Find P
+| $P_{[1,1]} =$ Prob of going to state 1, given that you start at 1, in 2 time step
+| We also know that evens can take negative: $Y_{2k} \in \{-1, 1\}$
+| and that for $Y_{2k -1} \times Y_{2k + 1}$ to be true, $Y_{2k  -1 }$ must be 1
+| $\Rightarrow P(Y_{2k+1} = 1 | Y_{2k} = 1) = P(Y_{2k - 1} = 1)$
+| $P(Y_{2k} = 1|Y_{2k-1} = 1) = 1/2 = P(Y_{2k + 1} = 1) = 1/2$
+|
+| $P_{1,1} = 1/2$
+| In same way, $P = \begin{pmatrix}1/2 & 1/2 \\ 1/2 & 1/2 \end{pmatrix}$
+| $\star$ Is it a Markov Chain?
+| $P(Y_{2k + 1}=1 | Y_{2k} = -1) = 1/2$ Looking at the first row, second column
+| $P(Y_{2k + 1} = 1 | Y_{2k} = -1, Y_{2k -1} = 1) = 0$ Since if $Y_{2k + 1} = -1$ then $Y_{2k} \ne 1$
+| $\Rightarrow$ is not a MC since it's time dependent
+
+## Joint Distributions of MC
+
+| We're asking what's the probability of observing multiple at the same time
+| Q: $P(X_5 = 3, X_2 = 10, X_6 = 7, \ldots , X_n = j)$?
+| Thm (MP): given a MC $(X_n)_n$, $P(X_{n,1} = i_1, X_{n,2} = i_2, \ldots, X_{n,m} = i_m)$
+| $= (\alpha^0P^{n_1})_{[i,1]}$ gives us the first time step
+| At time $n_1$ we reach $i_1$: $(\alpha^0P^{n_1})_{[i,1]}$ is the first term of our equation
+| At time $n_2$ we reach $i_2$: $(P^{n_2 - n_1})_[i_1, i_2]$
+| Equation so far: $(\alpha^0P^{n_1})_{[i,1]} \cdot (P^{n_2 - n_1})_[i_1, i_2] \cdot (P^{n_3 - n_2})_{[i_2, i_3]} \cdot \ldots \cdot (P^{n_m - n_{m-1}})_{[i_{m-1}, i_m]}$
+|
+| Ex (cont) $P(X_3 = 4, X_10 = 7, X_{11} = 2), \alpha^0$ (given)
+| $(\alpha^0P^3)_{[4]} \cdot P^{10 -3}_{[4,7]} \cdot P^{11 - 10}_{[7,2]}$ This is how we compute the joint distribution Markov case
+
+**Def** Suppose $(X_n)_n$ is a MC, then:
+
+$$
+P(X_{n_1} = i_1, X_{n_2} = i_2, \ldots, X_{n_{m-1}} = i_{m-1}, X_{n_{m}} = i_m) \\
+= (\alpha^0P^{n_1})_{[i_1]} P^{n_2 - n_1}_{[i_1, i_2]} \cdot \ldots \cdot P^{n_m - n_{m-1}}_{[i_{m-1}, i_m]}
+$$
+
+Ex: Suppose $(X_n)_n$ is a MC
+$$
+\alpha^0 = (.3,.4,.3) \& \ P= \begin{pmatrix} .2 & .3 & .5 \\ .3 & .5 & .2 \\ .5 & .3 & .2 \end{pmatrix}
+$$
+
+| a) Find $P(X_7 = 2, X_6 = 1, X_4 = 0) = (\alpha^0 P^4)_{[0]} \cdot P^{6-4}_{[0,1]}P^1_{[1,2]}$
+| $P^4 \& \ P^2 \Rightarrow (.32677)(.36)(.2)$
+|
+| b) Find $E[X_2 | X_0 = 1]$
+$$
+\begin{aligned}
+&= \sum_{X_2 \ values} x_2 P(X_2 = x_2 | X_0 = 1) \\
+&= 0P(X_2 = 0 | X_0 = 1) + 1P(X_2 = 1 | X_0 = 1) + 2P(X_2 =2 | X_0 = 1) \\
+&= 1 P^2_{[1,1]} + 2P^2_{[1,2]}  = 1(.4) + 2(.29)\\
+P^2 &= \begin{pmatrix} .38 & .36 & .26 & \\ .31 & .40 & .29 \\ .29 & .36 & .35 \end{pmatrix}
+\end{aligned}
+$$
+The row and columns are both the range of state space: $S = \{0,1,2\}$
+
+| c) Find $E[X_4]$
+$$
+E[X_4] = \sum_{X_4 \ can \ take}x_4P(X_4 = x_4) \\
+= 0P(X_4=0) + 1P(X_4 =1) + 2P(X_4 =2)
+$$
+Find $P(X_4=0)$:
+$$
+= (\alpha^0P^4)_{[0]}
+$$
+so,
+
+| $P(X_4 =1) = (\alpha^0P^4)_{[1]}$
+| $P(X_4=2) = (\alpha^0P^4)_{[2]}$
+
+| Ex: A stochastic matrix is called doubly stochastic if its columns sum to one
+|
+| Let $(X_n)_n$ be a MC w/ $S = \{1,2,3, \ldots, 19\}$ and doubly stochastic matrix $P$.
+|
+| 1) Assume that the initial dist is uniform over $S$
+|
+| 2) Show that the distribution of $X_n$ is uniform on $S, \forall n$
+|
+|
+Proof:
+| 1.
+| If $\alpha^0$ is uniform, $\alpha^0 = \begin{pmatrix} 1/k, 1/k, \ldots, 1/k \end{pmatrix}$
+| Goal: $\alpha^n$ is uniform for all $n \rightarrow$ induction
+|
+| 2.
+| base case $(n=1)$
+$$
+\begin{aligned}
+\alpha^1 = \alpha^0P \Rightarrow \alpha^1_{[j]} = \sum_{i=1}^k \alpha^0_i P^1_{[1,j]} \\
+= \sum_{i=1}^k (1/k)P^1_{[i,j]} \textrm{ assumption} \\
+= 1/k \sum_{i=1}^k P^1_{i,j} \\
+= 1/k(\textrm{sum of column j}) \\
+= 1/k(1) \textrm{ due to doubly stochastic} \\
+\Rightarrow P(X_0 = j) = 1/k \ \forall j
+\end{aligned}
+$$
+
+| j is fixed, and we're taking the sum across all i values. So we're taking the sum of columns of j
+| 
+| 2) Inductive Hypothesis
+| Assume our claim holds for any $n \in \mathbb{N}$ Try to prove it holds for $n+1$
+| Assume $\alpha^n$ is uniform $\Leftrightarrow P(X_n = j) = 1/k$
+| Show $P(X_{n+1} = j) = \sum_{i=1}^k P(X_{n+1} = j \cap X_n = i)$ (using total law of probability we condition) 
+$$ 
+\begin{aligned}
+&= \sum_{i=1}^kP(X_{n+1} | X_n = i)P(X_n = i) \\
+&= \sum_{i=1}^kP^1_{i,j} P(X_n = i) \\
+\textrm{use assumption of uniform } P(X_n=1) = 1/k \\
+&= 1/k \sum_{i=1}^kP^1_{i,j} \\
+\textrm{we are summing over column again}\\
+&= 1/k \cdot 1 = 1/k
+\end{aligned}
+$$
+
+## States of a Markov Chain
+
+| We want to learn how states communicate, to understand its long term behavior.
+| 
+| **Def**: State j is accessible from state $i$ if there exist some time $n$, where $P^n_{i,j} > 0$
+|
+| **Def**: Two states $i$ & $j$ communicate, if j, is accessible from $i \& j$ is accessible from state $j$
+| Notation: $i \leftrightarrow j$
+|
+| $\star$ The property "communicates" is an *equivalence relation* on state space, which means
+|
+| 1) Reflexive: $i \leftrightarrow i$ every state has to communicate with itself
+| 2) Symmetric: $i \leftrightarrow j$ then $j \leftrightarrow i$
+| 3) Transitive $i \leftrightarrow j$ and $j \leftrightarrow k$, then $i \leftrightarrow k$
+|
+| This implies that we can partition $S$ into communication classes $C_l$, where $i,j \in C_l$ iff $i \leftrightarrow j$
+| 
+| **Def:** If our MC has only *one* communication class, it's **irreducible**
+| which tells us that all states communicate
+|
+|
+
+## Recurrence vs Transience (in states)
+
+| $\star$ Q: given that you start at $X_0 = 1$, what's the probability of returning to state $i$, in finite time.
+| 
+| $\star$ Let $T_j =$ fist passage time to state 
+|                   $= min\{n > 0 | X_n = j\}$
+|
+| **Def** Let $f_j = P(T_j < \infty | X_0 = j) = P(\textrm{reaching state j in finite time})$
+| $\Rightarrow$ A state $j$ is recurrent if $f_j = 1$
+|                                            .$\Leftrightarrow \exists n, \in \mathbb{N}$ s.t $X_{n_1} = j$ with probability | $\Rightarrow$ A state $j$ is transient iff $f_j < 1$ 
+|             .$\Leftrightarrow$ with positive prob we will never come back to state $j$
+|
+| $\star$ Recurrence/Transience is a communication class property
+| Let $C_l$ be a communication class, then either all the states are transient or recurrent.
+|
+| Ex $(X_n)_n$ be a MC, on $S = \{1,2,3,4, \ldots \}$
+|     $P = \begin{array}{c|c|c|c|c|c|c} & 1 & 2 & 3 & 4 & 5 & \ldots \\ \hline 1 & 1/2 & 1/2 &0 &0&0 & \ldots \\ 2 & 2/3 & 0 & 1/3 &0&0& \ldots  \\3 & 3/4 & 0 & 0 & 1/4 & 0 & \ldots \\ 4 & 4/5 & 0 & 0 & 0 & 1/5 & \ldots \\ \vdots  & \vdots  & \vdots  & \vdots & \vdots & \vdots & \ldots  \end{array}$
+
+
+
+### Equivalent Characterization (of recurrence and transience)
+
+| **Claim 1** The expected number of hits to state $j$ (given that $X_0 = j$) $= \sum_{n=0}^\infty P_{j,j}^{(n)}$
+|
+| **Proof** Given $X_0 = j$, let $\mathbb{I}_n = \begin{cases} 1 & if \ X_n = j \\ 0 & if \ X_n \ne j\end{cases}$
+|
+| What is the total number of times $(X_n)_n$ reaches $j$?
+| We add up everytime it hits state j,
+$$
+\begin{aligned}
+\sum_{n=0}^\infty \mathbb{I}_n \\
+\implies E[\textrm{total number of times reach j}] &=\\
+&= E[\sum_{n=0}\mathbb{I}_n] \\
+&= \sum_{n=0}^\infty E[\mathbb{I}_n] \\
+&= \sum_{n=0}^\infty 1 \cdot P^{(n)}_{j,j}
+\end{aligned}
+$$
+
+| **Theorem** A state $j$ is
+|
+| 1) Recurrent iff $\sum_{n=0}^\infty P^{(n)}_{j,j} = + \infty$
+|       (In this case $\sum_{n=0}^\infty P^{(n)}_{i,j} = \infty \ if \ i \to j$)
+| 2) Transient iff $\sum_{n=0}^\infty P_{i,j}^{(n)} < \infty$
+|       (In this case, if $i \to j$, then $\sum_{n=0}^\infty P_{i,j}^{(n)} < \infty$)
+|
+| **Proof**
+| 
+| 1) Assume state $j$ is recurrent, then in finite time, it will return
+|         $t= 0,$ start at $j$
+|         $t=n_1,$ returns to $j$ (guaranteed)
+|         $t=n_2,$ returns to $j$ (guaranteed since it renews itself)
+|         $t=n_3,$ returns to $j$ (guaranteed)
+|         always exists a time it comes back
+|
+| $E[\textrm{times it hits state j}] = \infty$
+| $\sum_{n=0}^\infty P_{j,j}^{(n)} = \infty$
+|
+|
+| 2) Assume $j$ is transient
+| $\star$ state $j$ is transient $\Leftrightarrow$ there]s some positive probability that it will never return
+|                                 , $\Leftrightarrow f_j \to$ prob that it returns
+|                                 , $1-f_j \to$ prob that it never returns
+|
+| Let $T =$ total number of returns to $j$
+| Fix $n$. If $T = n \Leftrightarrow n$ times returned to $j$ and then never came back
+| 
+| $\Leftrightarrow (f_j)^n(1-f_j)$ this is a geometric distribution so,
+| $\sim geom(1-f_j)$
+|
+| $E[T] = \frac{1}{1-f_j}$
+|
+| Conclusion, $E[T] = \sum_{n=0}^\infty P_{j,j}^{(n)} = \frac{1}{1-f_j} < \infty$
+|
+| Ex) Suppose we have a RW $(S_n)_n (S_0 = 0)$
+|
+| 1) If $p = q = 1/2$, then $\{0\}$ is recurrent
+| 2) If $p \ne q$, then $\{0\}$ is transient
+| (Intuition: some probability, then $S_n$ will never be reach 0)
+|
+| **Proof**
+| 1) $\{0\}$ is recurrent iff $\sum_{n=0}^\infty P_{0,0}^{(n)} = + \infty$
+| What is $P(S_n = 0 | S_0 = 0)$ if $n$ is even,
+| $P(S_{2n} = 0 | S_0 = 0) = {2n \choose n}(1/2)^n(1/2)^n = {2n \choose n}(1/4)^n$
+| 
+| Show $\sum_{n=0}^\infty P^{(n)}_{0,0} = \infty$
+$$
+\begin{aligned}
+\Leftrightarrow \sum_{n=0}^\infty {2n \choose n} (1/4)^n = \infty \\
+\textrm{Stirling's formula}, {2n \choose n} \sim \frac{4^n}{\sqrt{\pi} \sqrt{n}} \\
+\Leftrightarrow \sum_{n=0}^\infty \frac{4^n}{\sqrt{\pi}\sqrt{n}}\frac{1}{4^n} = \sum_{n=0}^\infty \frac{1}{\sqrt{\pi}}\frac{1}{\sqrt{n}} \\
+= \frac{1}{\sqrt{\pi}} \sum_{n=0}^\infty \frac{1}{\sqrt{n}} = +\infty
+\end{aligned}
+$$
+
+## Class Properties
+
+| Def A state $j$ is absorbing if $P^{(1)}_{jj} = 1$
+| A MC is absorbing if $\exists$ at least one absorbing state
+| Basically, a class is absorbing if we can go back to the same state in one time step.
+| 
+| **Ex**: $1 \stackrel{1}{\rightarrow} 1$, so $C_1 = \{1\}$ is absorbing
+|
+| Def(periodicity) A period of a state $i$, is the greatest common divisor of all possible return times w/ strictly pos. probability
+|
+| Notation: $d(i).$ If $d(i) = 1$, then the state is aperiodic
+| If $d(i) > 1$, then the state is periodic
+|
+| $\star$ Periodicity, transience and recurrence are all class properties!
+|
+| Ex: Find
+| $1 \stackrel{1}{\rightarrow} 2, 2 \stackrel{1}{\rightarrow} 1$
+|
+| for $d(1)$
+| gcd$\{\textrm{all possible return times to 1}\}$ = gcd$\{2,4,6, \ldots\} = 2$
+| $d(1) = 2$
+|
+| **Ex** Find period of state 3 for $|S| = \{1,2,3\}$
+| $P = \begin{pmatrix} 1 & 0 & 0 \\ 1 & 0 & 0 \\  0 & 1/2 & 1/2 \end{pmatrix}$
+| gcd$\{1,2,3,4 \ldots\} = 1 \Rightarrow d(3) =$ aperiodic
+|
+| Find comm class: $C_2 = \{2\}, C_3 = \{3\}, C_1 = \{1\}$
+| State 1, is absorbing Since $P^{(1)}_{1,1} = 1$ 
+| State 2 and 3 are not absorbing
+| 
+## How to determine if a state $j$ is recurrent?
+
+| 1) Use the definition
+| 2) Use the series equivalent formulation $\sum_{n=0}^\infty P^{(n)}_{j,j} = \infty$
+| 3) Def: A communication class is closed if there's no possibility of leaving C, once we arrive inside C
+$$
+\forall i \in C \ \& \ \forall j \notin C, P^{(n)}_{i,j} = 0 \forall n, \ that \ is \ i \not\rightarrow j
+$$
+
+| Ex:
+| $|S| = \{1,2,3\}$
+| $P = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 1/2 & 1/2 \end{pmatrix}$
+| $C_1 = \{1, 2\}$ if we start in $C_1$ can we leave?, It is closed
+| $C_2 = \{3\}$ not closed
+|
+| **Theorem** If $C$ is recurrent then it is closed
+|
+| **Proof**: Proof by contradiction
+|
+| Assume C is not closed 
+| For $i \in C$ and $j \notin C$, there's a possibility of $P_{i,j}^{(n)} > 0$. and it's impossible $j \to i$
+| 
+| Since $i$ is recurrent
+| $P(T_1 = \infty | X_0 = i) > P(i \to j) = P^{(n)}_{i,j} > 0$
+| $\Rightarrow$ A contradiction occurs since it should be 0
+|
+| **Theorem 2** If $C$ is closed and finite, then all the states are recurrent.
+|
+| **Ex**: For $|S| = \{1,2,3,4,5,6\}$
+| $P = \begin{pmatrix} 0 & 1 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0& 0 \\ 1 & 0 & 0 & 0 & 0 & 0 \\ 1/2 & 0 & 1/2 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 & 0 \end{pmatrix}$
+|
+| Find classes
+| $C_1 = \{1,2,3,4\}$
+| $C_2 = \{5\}$
+| $C_3 \{6\}$
+|
+| Are any classes closed? 
+| - $C_1$ is closed ( since we have an $i \in C_1$, it's impossible to go to $j \notin C_1$)
+| - $C_1$ is finite $\Rightarrow$ All states are recurrent
+|
+
+## Canonical Decomposition
+
+| Assume S is finite $(|S| < \infty)$ Then we can rewrite $S$ as a union of partitions
+
+$$
+S = T \cup R_1 \cup R_2 \cup
+$$
+
+| $T$ = set of transient states
+| $R_1$ = set of closed and rewritten communication classes
+| $R_2$ = closed recurrent class
+|
+| The decomposition of $S$ is called the canonical decomp 
+| We can write $P = \begin{array}{c | c c c c c|} & R1 & R2 & \ldots & R_m & T \\  R_1 & P_1 & 0 & \ldots & 0 & 0 \\ R_2 & 0 & P_2 & \ldots & 0 & 0 \\ \vdots & \vdots & \vdots & \ldots & \vdots & \vdots \\ R_m & 0 & 0 & \ldots & P_m & 0 \\ T & * &* & \ldots &* &*   \end{array}$ block matrix form
+| $* \rightarrow$ entry either positive or 0
+|
+| Ex: $S = \{1,2,3\}$
+| $P = \begin{pmatrix} 1 & 0 & 0 \\ 1/2 & 0 & 2/3 \\ 0 & 0 & 1 \end{pmatrix}$
+|
+| Identify Communication classes:
+| $C_1 = \{1\} \to$ closed $\to$ recurrent
+| $C_2 = \{2\}  \to$ not closed (transient, chance of never returning)
+| $C_3 = \{3\} \to$ closed $\to$ recurrent
+| 
+| $P^* = \begin{array}{c| c c c |} & 1 & 3 & 2 \\ 1 & 1 & 0 & 0 \\ 3 & 0 & 1 & 0 \\ 2 & 1/3 & 2/3 & 0 \end{array}$
+
+# Week 5-6
+
+## Limiting Distribution
+
+| $\star$ Want to find the "long term" proportion of being in state $j$
+|
+| $P(X_n= j)$ for large $n$ (time)
+|
+| $\star$ Def: A limiting distribution $\lambda$ of $(X_n)_n$ is a probability distribution which satisfies,
+| $\lambda_j = \lim_{n \to \infty} P_{i,j}$ (important point: the limit is independent from $i$, so it is not dependent on where the chain starts)
+|
+| $\star$ Intuition: $\lambda$ represents proportion of time spent in state $j$
+|
+| **Proof**: Assume $X_0 = i$ Then, $\mathbb{I}_k = \begin{cases} 1, &  if \  X_k = j \\ 0 & if \ X_k \ne j \end{cases}$
+| $\Rightarrow \sum_{k=0}^{n-1} \mathbb{I}_k =$ total number of times $(X_n)_n$ reaches $j$
+| $\Rightarrow$ Proportion of time in $j$ $= 1/n \sum_{k=0}^{n-1} \mathbb{I}_k$
+|
+| Take $E[1/n \sum_{k=0}^{n-1} \mathbb{I}_k] = 1/n\sum_{k=0}^{n-1} E[\mathbb{I}_k] = 1/n \sum_{k=0}^{n-1}P^k_{i,j}$
+| $\lim_{n \to \infty} E[1/n \sum_{k=0}^{n-1}\mathbb{I}_k] = \lim_{n \to \infty} 1/n \sum_{k=0}^{n-1}P^k_{i,j}$
+| Cesar's dilemma: $= \lim_{n \to \infty} P^n_{i,j} = \lambda_j$ 
+| $\lambda$ represents the "average proportion of time, in $j$"
+
+## Properties:
+
+| 1) $\lambda$, if it exists, is independent (from state $i$)
+| 2) $\lambda$ if it exists, is unique
+|
+| **Ex:** Suppose $P = \begin{pmatrix} 1-p_1 & p_1 \\ p_2 & 1-p_2 \end{pmatrix}$ where $p_1 + p_2 = 1$
+|
+| Find the limiting dist
+|
+| $\lambda_j =$ long run proportion of being in a state $j$
+| $\star$ Find $P^n$ for any $n$
+| 
+| Since $p_1 + p_2 = 1 \Rightarrow P = \begin{pmatrix} 1-p_1 & p_1 \\ 1-p_1 & p_1 \end{pmatrix}$
+| $P^2_{[1,1]} = (1-p_1)^2 + p_1(1-p_1) = 1+p^2_1 - 2p_1 + p_1 - p^2_1 = 1-p_1$
+| 
+| Pattern continues:
+| $P^2 = \begin{pmatrix} 1-p_1 & p_1 \\ 1-p_1 & p_1\end{pmatrix}$
+|
+| Take $P^3 = p^2 \cdot p = p \cdot p = p$
+| $\vdots$
+| $P^n = P \Rightarrow$ to find $\lambda$, $\lim_{n \to \infty} P^n = \lim_{n \to \infty}  P$
+| $= \begin{pmatrix} 1-p_1 & p_1 \\ 1-p_1 & p_1 \end{pmatrix}$
+|
+| $\star$ Regardless of where we start, $P(\textrm{reaching 1}) = 1-p_1$
+|                                                     , $P(\textrm{reaching 2}) = p_1$
+| $\Rightarrow \lambda = (1- p_1, p_1) \star$ If the limiting exists, then the rows of p will converge, in the limit.
+
+## Stationary Distribution
+
+| Def: A vector $\pi$ is called the stationary distribution of $(X_n)_n$
+| if: $\pi = \pi \cdot P$
+|
+| Remark: If Stationary distribution exists, and $\alpha^{(0)} = \pi$, then our sequence $(X_n)_n$ becomes identically distributed
+| If $P(X_0 = j) = \pi_j \Rightarrow P(X_n = j) = \pi_j$
+|
+| **Proof**
+|
+| To show $P(X_n = j) = \pi_j$ for every $n$ Assuming $\alpha^{(0)} = \pi$ and $\pi = \pi P$ holds
+|
+| *Base Case* What is $P(X_1 = j)$?
+$$
+\begin{aligned}
+ &= \alpha^{(0)}P_j \\
+ &= \pi P_j \\
+ &= \pi_j \rightarrow \textrm{ distribution stays the same at } t = 1
+\end{aligned}
+$$
+
+| $\star$ *Inductive Step*:
+| Assume $P(X_n = j) = \pi_j$
+| Prove that $P(X_{n+1} = j) = \pi_j$
+|
+| 
+$$
+\begin{aligned}
+P(X_{n+1} = j)  &= \alpha^{(0)} P^{n+1}_j \\
+&= \alpha^{(0)} P^n_j \cdot P_j\\
+&= \pi_j \cdot P_j \\
+&= \pi_j \rightarrow \textrm{ stationary}
+\end{aligned}
+$$
+
+| **Ex:**
+|
+| General Approach: 
+| 1) Solve equation $\pi = \pi P$
+| 2) Add the constraints, $\pi_i \ge 0$ and
+$$
+\sum_{i \in S} \pi_i = 1
+$$
+
+| 1) Suppose $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ Find $\pi$
+| Solve $\pi = \pi P$
+| $(\pi_1, \pi_2) = (\pi_1, \pi_2) \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$
+|
+| $\pi_1 = \pi_1 (0) + \pi_2 (1) = \pi_2$
+| $\pi_2 = \pi$
+|
+| $\star$ Sum has to be 1 $\Rightarrow \pi_1 = \pi_2 = 1/2$
+| $\pi = (1/2, 1/2)$ If $\alpha^{(0)} = \pi$, then $P(X_{200} = 1) = 1/2$ since it is stationary
+|
+| **Ex** Find $\pi$, when $P = \begin{pmatrix} 1/4 & 0 & 3/4 \\ 0 & 1/2 & 1/2 \\ 2/3 & 1/3 & 0 \end{pmatrix}$
+|
+| Solve $\pi = \pi P$
+| $(\pi_1, \pi_2, \pi_3) = (\pi_1, \pi_2, \pi_3)P$
+|
+| $\begin{cases} \pi_1 = \pi_1/4 + 2/3 \pi_3 \\ \pi_2 = \pi/2 + \pi_3/3 \\ \pi_3 = 3/4\pi_1 + \pi_2/2\end{cases}$
+|
+| Eq 1) $3/4 \pi_1 = 2/3 \pi_3 \Rightarrow \pi_1 = 8/9 \pi_3$
+| Eq 3) $\pi_3 = 3/4(9/8)\pi_3 + \pi_2/2$
+| $\Rightarrow \pi_3 (1- \frac{27}{32}) = \frac{\pi_2}{2} \Rightarrow \frac{5}{32}\pi_3 = \frac{\pi_2}{2} \Rightarrow \pi_3 \frac{10}{32} = \pi_2$
+|
+| Use the hypothesis $\Rightarrow \pi_1 + \pi_2 + \pi_3 = 1$
+| $\pi_3 + 8/9 \pi_3 + 10/32 \pi_3 = 1 \Rightarrow \pi_3 = \frac{1}{1+\frac{8}{9} + \frac{10}{32}}$
+|
+| **Ex** 3) Not all stationary distributions are unique! Unlike limiting distribution
+|
+| $P = \begin{pmatrix}0 & 0 & 1 & 0 \\ 0 & \tfrac{1}{4} & 0 & \tfrac{3}{4} \\ \tfrac{1}{2} & 0& \tfrac{1}{2} & 0 \\ 0 & \tfrac{3}{4} & 0 & \tfrac{1}{4} \end{pmatrix}$ Find $\pi = \pi P$
+|
+| Solve $\pi = \pi P$
+| $(\pi_1, \pi_2, \pi_3, \pi_4) = (\pi_1, \pi_2, \pi_3, \pi_4) P$
+| 
+$$
+\begin{cases} \pi_1 = \frac{\pi_3}{2} & \pi_3 = \pi_1 + \frac{\pi_3}{2} \\ 
+\pi_2 = \frac{\pi_2}{4} + \frac{3}{4} \pi_4 & \pi_4 = \frac{3}{4} \pi_2 + \frac{\pi_1}{4}\end{cases}
+$$
+
+|
+| $\pi_1 (2) = \pi_3$
+| $\pi_3 - \pi_3/2 = \pi_1 \Rightarrow 1/2 \pi_3 = \pi_1$
+| $\pi_2 - \pi_2/4 = 3/4 \pi_4 \Rightarrow 3/4 \pi_2 = 3/4 \pi_4 \Rightarrow \pi_2 = \pi_4$
+| $\pi_4 - 1/4\pi_4 = 3/4\pi_2 \Rightarrow 3/4\pi_4 = 3/4\pi_2 \Rightarrow \pi_4 = \pi_2$
+|
+| Solution set:
+$$
+\begin{cases} (a, b, \frac{1}{2}a, b) : a,b \ge 0; 3/2a + 2b =1 \end{cases}
+$$
+
+| $a \to \pi_1$
+| $b \to \pi_2$
+| $1/2 a \to \pi_3$
+| There are multiple (infinite) many solutions since one variable is dependent.
+
+## Stationary vs limiting Dist
+
+| **If the limiting distribution exists, then it is stationary**
+| If $\lambda = \lim_{n \to \infty} P^n$, then $\lambda = \lambda P$
+|
+| Proof Assume $\lambda$ exists
+|
+$$
+\begin{aligned}
+\lambda &= \lim_{n \to \infty} P^n \\
+&= \lim_{n \to \infty} (P^{n-1} \cdot P) \\
+&= \lambda \cdot P
+\end{aligned}
+$$
+
+## How to compute $\lambda$?
+
+| **Def**: A matrix $P$ is said to be regular if there exists some $n \in \mathbb{N}$ such that $P^n > 0$
+|
+| **Ex:** $P = \begin{pmatrix} 1/2 & 1/4 & 1/4 \\ 1/4 & 1/2 & 1/4 \\ 0 & 1/4 & 3/4 \end{pmatrix}$
+| Is $P$ regular? 
+| $P \not > 0$ but $P^2 > 0$
+| $\Rightarrow$ We get that $P$ regular matrix
+|
+| **Ex:** $P = \begin{pmatrix}0 & 1\\ 1 & 0 \end{pmatrix}$
+|
+| $P^2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}; P^3 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}; P^4 = \ldots$
+|
+| $\not \exists n$ s.t $P^n > 0 \Rightarrow P$ is not regular
+|
+
+## Important Theorems
+
+| **Thm** Suppose $(X_n)_n$ is a MC whose $P$ is regular. Then, the limitation distribution has to exist, it equals the unique stationary distribution: $\lambda = \pi$
+|
+|
+| **Ex:** $P$ from before, is regular
+|
+| $\lambda = \pi$ To find $\pi$, solve 
+| $(\pi_1, \pi_2, \pi_3)=(\pi_1, \pi_2, \pi_3)P$
+| $\pi = (1/6, 1/3, 1/2) = \lambda$
+|
+| 2) Stopping Times
+|
+|         Fix $j \in S$ Then $T_j = min\{n >0 | X_n = j\}$ = passage time to j
+|
+|         Average amount of time 
+|                     $\mu_j = E[T_j | X_0 = j]$
+|
+| $\star$ How to find $\mu_j$, for every $j$?
+| 
+| **Thm 2)** A MC which is both finite and irreducible. ($|S| < \infty$, 1 communication class)
+|
+| Then there exists a unique stationary distribution, 
+| $\pi_j = 1/\mu_j$ (a one to one relationship)
+|
+| **Thm 3)** Suppose we have a MC which is ergodic
+| where ergodic = aperiodic, irreducible, and finite expected return times.(we don't require finite state space)
+|
+| Then the limiting distribution has to exist
+|
+| $\lambda_j =\lim_{n \to \infty} P^n_{i,j} \cap \lambda = \pi$
+| where $\pi$ is unique
+|
+| **Ex)** MC; $S = \{1,2,3,4\}$
+|
+| $P = \begin{pmatrix}1/2 & 0 & 1/2 & 0 \\ 1/3 & 1/3 & 0 & 1/3 \\ 0 & 1 & 0 & 0 \\ 0 & 1 & 0 & 0 \end{pmatrix}$
+|
+| 1) Is chain finite? Irreducible? aperiodic?
+|
+| finite? $|S| = 4 < \infty$
+| irreducible? 1 com class
+| $C_1 = \{1,3, 2, 4\} \Rightarrow$ irreducible
+| aperiodic? 
+| $\star$ periodicity is a class property
+| $d(1) = gcd\{1,2,3,4, \ldots\} = 1$
+| $\Rightarrow$ aperiodic
+| 
+| 2) Does a limiting distribution exist?
+|
+| By theorem 3, $\lambda$ has to exist, and equals $\pi$
+| $\star$ returns time finite, since we have 1 communication class which is finite
+| 
+| Solve $\pi = \pi P \Rightarrow \lambda = (2/7, 3/7, 1/7, 1/7)$
+|
+| c) Average return time to 2
+| 
+| By theorem 2, finite and irreducible, then $\pi$ exists, $\pi_i = 1/\mu_i$ (equals to one over the expected return time)
+|
+| Answer: $1/\pi_2 = 7/3$
+|
+| **Ex 2)** $P = \begin{pmatrix}0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0  \end{pmatrix}$
+|
+| 1) Finite $\checkmark$, irreducible $\checkmark$, and aperiodic $X$ 
+| $C_1 = \{1,2,3\}$
+| $d(1) = gcd\{3,6,9, \ldots\}$
+|
+| b) Does limiting distribution exist?
+|
+| $\lambda_1 = \lim_{n \to \infty} P^n_{1,1}$
+| Find $P^n_{1,1}$
+| $P^1_{1,1} = 0, P^2_{1,1} = 0, P^3_{1,1} = 1$
+| $P^4_{1,1} = 0, P^5_{1,1} = 0, P^6_{1,1} = 1$
+| 
+| The limiting distribution does not exist since the limit does not converge
+|
+| c) Find stationary dist.
+|
+| $\pi = \pi P$
+$$
+\pi_1 = \pi_3 \\
+\pi_2 = \pi_1 \\ 
+\pi_3 = \pi_2 
+$$
+
+| Since $\pi_1 + \pi_2 + \pi_3 = 1$
+|
+| Our unique solution is: $(1/3, 1/3, 1/3)$
+|
+|
+
+ **Ex:** Consider simple symmetric RW on
+| $\{1, \ldots, N\}$ with reflecting boundaries
+|
+| Meaning: $1 \stackrel{1}{\to} 2$ and $2 \stackrel{1/2}{\rightarrow}1$, $2 \stackrel{1/2}{\to} 3$ and $3 \stackrel{1/2}{\to} 2$
+| and pattern continues to $N$ but $N$ goes back to $N-1$ with prob 1
+
+$$
+P = \begin{array}{c | c c c c c c c c|}
+& 1 & 2 & 3 & 4 & \ldots & N-2 & N- 1& N \\
+1 & 0 & 1 & 0 & 0 & \ldots & 0 & 0 & 0 \\
+2 & 1/2 & 0 & 1/2 & 0 & \ldots & 0 & 0 & 0 \\
+3 & 0 & 1/2 & 0 & 1/2 & \ldots & 0 & 0 & 0 \\
+4& 0 & 0 & 1/2 & 0 & \ldots & 0 & 0 & 0 \\
+\vdots & \vdots & \vdots & \vdots & \vdots &  \ \ddots &\vdots & \vdots & \vdots \\
+N-2 & 0 & 0 & 0 & 0& \ldots & 0 & 1/2 & 0  \\
+N-1 & 0 & 0 & 0 & 0 & \ldots & 1/2 & 0 & 1 \\
+N & 0 & 0 & 0 & 0 & \ldots & 0 & 1 & 0
+\end{array}
+$$
+
+| Solve $\pi = \pi P$
+|
+$$
+\begin{aligned}
+\pi_1 = \pi_2 / 2 \\
+\pi_2 = \pi_1 + \pi_3/2 \\
+\pi_3 = \pi_2/2 + \pi_4/2 \\
+\vdots \\
+\pi_{N-2} = \pi_{N-1}/2 + \pi_{N-3} / 2\\
+\pi_{N-1} = 1/2 \cdot \pi_{N-2} + \pi_N \\
+\pi_N = 1/2 \cdot\pi_{N-1}
+\end{aligned}
+$$
+

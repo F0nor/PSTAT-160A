@@ -1,0 +1,170 @@
+---
+title: "Lecture 16 Limiting Distribution"
+author: "Felix Ngo"
+date: "2025-09-03"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts=list(width.cutoff = 50)}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Limiting Distribution
+
+| $\star$ Want to find the "long term" proportion of being in state $j$
+|
+| $P(X_n= j)$ for large $n$ (time)
+|
+| $\star$ Def: A limiting distribution $\lambda$ of $(X_n)_n$ is a probability distribution which satisfies,
+| $\lambda_j = \lim_{n \to \infty} P_{i,j}$ (important point: the limit is independent from $i$, so it is not dependent on where the chain starts)
+|
+| $\star$ Intuition: $\lambda$ represents proportion of time spent in state $j$
+|
+| **Proof**: Assume $X_0 = i$ Then, $\mathbb{I}_k = \begin{cases} 1, &  if \  X_k = j \\ 0 & if \ X_k \ne j \end{cases}$
+| $\Rightarrow \sum_{k=0}^{n-1} \mathbb{I}_k =$ total number of times $(X_n)_n$ reaches $j$
+| $\Rightarrow$ Proportion of time in $j$ $= 1/n \sum_{k=0}^{n-1} \mathbb{I}_k$
+|
+| Take $E[1/n \sum_{k=0}^{n-1} \mathbb{I}_k] = 1/n\sum_{k=0}^{n-1} E[\mathbb{I}_k] = 1/n \sum_{k=0}^{n-1}P^k_{i,j}$
+| $\lim_{n \to \infty} E[1/n \sum_{k=0}^{n-1}\mathbb{I}_k] = \lim_{n \to \infty} 1/n \sum_{k=0}^{n-1}P^k_{i,j}$
+| Cesar's dilemma: $= \lim_{n \to \infty} P^n_{i,j} = \lambda_j$ 
+| $\lambda$ represents the "average proportion of time, in $j$"
+
+# Properties:
+
+| 1) $\lambda$, if it exists, is independent (from state $i$)
+| 2) $\lambda$ if it exists, is unique
+|
+| **Ex:** Suppose $P = \begin{pmatrix} 1-p_1 & p_1 \\ p_2 & 1-p_2 \end{pmatrix}$ where $p_1 + p_2 = 1$
+|
+| Find the limiting dist
+|
+| $\lambda_j =$ long run proportion of being in a state $j$
+| $\star$ Find $P^n$ for any $n$
+| 
+| Since $p_1 + p_2 = 1 \Rightarrow P = \begin{pmatrix} 1-p_1 & p_1 \\ 1-p_1 & p_1 \end{pmatrix}$
+| $P^2_{[1,1]} = (1-p_1)^2 + p_1(1-p_1) = 1+p^2_1 - 2p_1 + p_1 - p^2_1 = 1-p_1$
+| 
+| Pattern continues:
+| $P^2 = \begin{pmatrix} 1-p_1 & p_1 \\ 1-p_1 & p_1\end{pmatrix}$
+|
+| Take $P^3 = p^2 \cdot p = p \cdot p = p$
+| $\vdots$
+| $P^n = P \Rightarrow$ to find $\lambda$, $\lim_{n \to \infty} P^n = \lim_{n \to \infty}  P$
+| $= \begin{pmatrix} 1-p_1 & p_1 \\ 1-p_1 & p_1 \end{pmatrix}$
+|
+| $\star$ Regardless of where we start, $P(\textrm{reaching 1}) = 1-p_1$
+|                                                     , $P(\textrm{reaching 2}) = p_1$
+| $\Rightarrow \lambda = (1- p_1, p_1) \star$ If the limiting exists, then the rows of p will converge, in the limit.
+
+# Stationary Distribution
+
+| Def: A vector $\pi$ is called the stationary distribution of $(X_n)_n$
+| if: $\pi = \pi \cdot P$
+|
+| Remark: If Stationary distribution exists, and $\alpha^{(0)} = \pi$, then our sequence $(X_n)_n$ becomes identically distributed
+| If $P(X_0 = j) = \pi_j \Rightarrow P(X_n = j) = \pi_j$
+|
+| **Proof**
+|
+| To show $P(X_n = j) = \pi_j$ for every $n$ Assuming $\alpha^{(0)} = \pi$ and $\pi = \pi P$ holds
+|
+| *Base Case* What is $P(X_1 = j)$?
+$$
+\begin{aligned}
+ &= \alpha^{(0)}P_j \\
+ &= \pi P_j \\
+ &= \pi_j \rightarrow \textrm{ distribution stays the same at } t = 1
+\end{aligned}
+$$
+
+| $\star$ *Inductive Step*:
+| Assume $P(X_n = j) = \pi_j$
+| Prove that $P(X_{n+1} = j) = \pi_j$
+|
+| 
+$$
+\begin{aligned}
+P(X_{n+1} = j)  &= \alpha^{(0)} P^{n+1}_j \\
+&= \alpha^{(0)} P^n_j \cdot P_j\\
+&= \pi_j \cdot P_j \\
+&= \pi_j \rightarrow \textrm{ stationary}
+\end{aligned}
+$$
+
+| **Ex:**
+|
+| General Approach: 
+| 1) Solve equation $\pi = \pi P$
+| 2) Add the constraints, $\pi_i \ge 0$ and
+$$
+\sum_{i \in S} \pi_i = 1
+$$
+
+| 1) Suppose $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ Find $\pi$
+| Solve $\pi = \pi P$
+| $(\pi_1, \pi_2) = (\pi_1, \pi_2) \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$
+|
+| $\pi_1 = \pi_1 (0) + \pi_2 (1) = \pi_2$
+| $\pi_2 = \pi$
+|
+| $\star$ Sum has to be 1 $\Rightarrow \pi_1 = \pi_2 = 1/2$
+| $\pi = (1/2, 1/2)$ If $\alpha^{(0)} = \pi$, then $P(X_{200} = 1) = 1/2$ since it is stationary
+|
+| **Ex** Find $\pi$, when $P = \begin{pmatrix} 1/4 & 0 & 3/4 \\ 0 & 1/2 & 1/2 \\ 2/3 & 1/3 & 0 \end{pmatrix}$
+|
+| Solve $\pi = \pi P$
+| $(\pi_1, \pi_2, \pi_3) = (\pi_1, \pi_2, \pi_3)P$
+|
+| $\begin{cases} \pi_1 = \pi_1/4 + 2/3 \pi_3 \\ \pi_2 = \pi/2 + \pi_3/3 \\ \pi_3 = 3/4\pi_1 + \pi_2/2\end{cases}$
+|
+| Eq 1) $3/4 \pi_1 = 2/3 \pi_3 \Rightarrow \pi_1 = 8/9 \pi_3$
+| Eq 3) $\pi_3 = 3/4(9/8)\pi_3 + \pi_2/2$
+| $\Rightarrow \pi_3 (1- \frac{27}{32}) = \frac{\pi_2}{2} \Rightarrow \frac{5}{32}\pi_3 = \frac{\pi_2}{2} \Rightarrow \pi_3 \frac{10}{32} = \pi_2$
+|
+| Use the hypothesis $\Rightarrow \pi_1 + \pi_2 + \pi_3 = 1$
+| $\pi_3 + 8/9 \pi_3 + 10/32 \pi_3 = 1 \Rightarrow \pi_3 = \frac{1}{1+\frac{8}{9} + \frac{10}{32}}$
+|
+| **Ex** 3) Not all stationary distributions are unique! Unlike limiting distribution
+|
+| $P = \begin{pmatrix}0 & 0 & 1 & 0 \\ 0 & \tfrac{1}{4} & 0 & \tfrac{3}{4} \\ \tfrac{1}{2} & 0& \tfrac{1}{2} & 0 \\ 0 & \tfrac{3}{4} & 0 & \tfrac{1}{4} \end{pmatrix}$ Find $\pi = \pi P$
+|
+| Solve $\pi = \pi P$
+| $(\pi_1, \pi_2, \pi_3, \pi_4) = (\pi_1, \pi_2, \pi_3, \pi_4) P$
+| 
+$$
+\begin{cases} \pi_1 = \frac{\pi_3}{2} & \pi_3 = \pi_1 + \frac{\pi_3}{2} \\ 
+\pi_2 = \frac{\pi_2}{4} + \frac{3}{4} \pi_4 & \pi_4 = \frac{3}{4} \pi_2 + \frac{\pi_1}{4}\end{cases}
+$$
+
+|
+| $\pi_1 (2) = \pi_3$
+| $\pi_3 - \pi_3/2 = \pi_1 \Rightarrow 1/2 \pi_3 = \pi_1$
+| $\pi_2 - \pi_2/4 = 3/4 \pi_4 \Rightarrow 3/4 \pi_2 = 3/4 \pi_4 \Rightarrow \pi_2 = \pi_4$
+| $\pi_4 - 1/4\pi_4 = 3/4\pi_2 \Rightarrow 3/4\pi_4 = 3/4\pi_2 \Rightarrow \pi_4 = \pi_2$
+|
+| Solution set:
+$$
+\begin{cases} (a, b, \frac{1}{2}a, b) : a,b \ge 0; 3/2a + 2b =1 \end{cases}
+$$
+
+| $a \to \pi_1$
+| $b \to \pi_2$
+| $1/2 a \to \pi_3$
+| There are multiple (infinite) many solutions since one variable is dependent.
+
+# Stationary vs limiting Dist
+
+| **If the limiting distribution exists, then it is stationary**
+| If $\lambda = \lim_{n \to \infty} P^n$, then $\lambda = \lambda P$
+|
+| Proof Assume $\lambda$ exists
+|
+$$
+\begin{aligned}
+\lambda &= \lim_{n \to \infty} P^n \\
+&= \lim_{n \to \infty} (P^{n-1} \cdot P) \\
+&= \lambda \cdot P
+\end{aligned}
+$$

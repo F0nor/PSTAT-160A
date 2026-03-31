@@ -1,0 +1,328 @@
+--- 
+title: "Practice Midterm"
+author: "Felix Ngo"
+date: "2025 - 08 - 19"
+output:
+  pdf_document: default
+  html_document: default
+--- 
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Problem 1
+
+| In any given year, the probability that a given male driver has a mishap entailing a claim from his insurance company is $\mu$, independently of other years. The equivalent probability in female drivers is $\lambda$ (also independent of other years). Assume there are equal numbers of male and female drivers insured with the Acme Assurance Association, which selects one of them at random.
+|
+| i) What is the probability that the selected driver makes a claim this year?
+
+| Let: 
+| $M$ be male driver
+| $F$ be female drivers
+| 
+| 
+| Goal: $P(\textrm{claim})$
+| We condition on M and F
+| $P(\textrm{claim}) = P(\textrm{Claim} | M) P(M) + P(\textrm{Claim | F) P(F)})$
+| Solve:
+$$
+P(\textrm{claim}) = \mu \cdot \frac{1}{2} + \lambda \cdot \frac{1}{2} \\
+= \frac{1}{2}(\mu + \lambda)
+$$
+
+| ii) What is the probability that the selected driver makes a claim in two consecutive years?
+|
+| Let $X_i =$ the event that the driver makes a claim in year $i$
+| Goal: $P(X_1 \cap X_2)$ 
+|
+$$
+\begin{aligned}
+P(X_1 \cap X_2) &= P(X_1 \cap X_2 | M)P(M) + P(X_1 \cap X_2 | F)P(F) \\
+&= \mu^2 \frac{1}{2} + \lambda^2 \frac{1}{2} \\
+&= \frac{1}{2}(\mu^2 + \lambda^2)
+\end{aligned}
+$$
+
+## Problem 2
+
+Suppose $X$ is a continuous random variable with pdf:
+$$
+f(x) = \frac{2x}{\pi}, 0 < x < \pi
+$$
+and that the conditional density function of $Y$   given $X = x$ is
+$$
+f_{Y | X}(y | x) = \frac{e^{ - y/x}}{x}, y > 0
+$$
+
+i) For $x \in (0, \pi)$ calculate $E[Y | X = x]$
+
+$$
+\begin{aligned}
+E[Y | X = x] &=  \int_0^\infty y \frac{e^{ - y/x}}{x} dy \\
+&= \frac{1}{x} \int_0^\infty y \cdot e^{ - y /x} \\
+\textrm{Let } u = y/x; du = \frac{1}{x}dy; ux = y \\
+&= \frac{x^2}{x} \int_0^\infty ue^{ - u} \\
+\textrm{identify gamma integral:} \int_0^\infty x^ne^{ - x} = n!\\
+&= x(1!) \\
+&= \boxed{x}
+\end{aligned}
+$$
+
+ii) Using the law of total expectation find $E[Y]$
+
+$$
+\begin{aligned}
+E[Y] &= E[E[Y | X ]] \\
+&=\int_0^\pi x \cdot \frac{2x}{\pi} dx \\
+&= \frac{2}{\pi} \int_0^\pi 2x^2 dx \\
+&= \frac{2}{\pi} \cdot \frac{2}{3}x^3 \Big|_{x = 0}^{x = \pi} \\
+&= \frac{2}{\pi} (\frac{2}{3}\pi^3 -  0) \\
+&= \frac{4\pi^3}{3\pi} = \boxed{\frac{4\pi^2}{3}}
+\end{aligned}
+$$
+
+## Problem 3
+
+Let $(S_n)_n$ be a simple random walk starting at $0$, $p = 2/3$ and $q = 1/3$
+
+i) Find $P(S_{19} = 7)$
+
+$$
+P(S_{19} -  S_0 = 7 -  0) = {19 \choose 13} (2/3)^{13} \cdot (1/3)^6 \\
+= \boxed{0.1912}
+$$
+
+ii) Let $N \sim Poisson(5)$ and assume $N$ is independent from $(S_n)_n$. Find $E[S_N]$
+
+
+
+$$
+\begin{aligned}
+\textrm{law of total expectation:} \\
+E[S_N] = E[E[S_N | N = n]] \\
+E[S_N | N = n] &= E[\sum_{i=1}^N X_i | N = n] \\
+&= E[\sum_{i=1}^n X_i] \\
+\textrm{due to iid:} \\
+&= nE[X_1] \\
+&= n(1 \cdot \frac{2}{3} -  1 \cdot \frac{1}{3}) \\
+&= \frac{n}{3} \\
+\textrm{replace } n \textrm{ with } N \textrm{ and apply expectation}\\
+&= E[\frac{N}{3}] \\
+&= \frac{1}{3} E[N] \\
+&= \frac{5}{3}
+\end{aligned}
+$$
+
+## Problem 4
+
+Define $X = \mathbb{I}_A$ to be an indicator of the event $A$, where $P(A) > 0$. Find $E[X^k]$ for any $k \ge 1$
+
+For a discrete RV, $X_i, E[g(x) = \sum_{\textrm{values which g(x) can take}} g(x) \cdot P(x)$
+
+what values can $X^k$ take?
+$$
+X=\begin{cases}1, & P(A) \\ 0, & 1 -  P(A) \end{cases} \\
+X^k = \begin{cases} 1, & P(A) \\ 0, & 1 - P(A)\end{cases}
+$$
+ $\Rightarrow E[X^k] = (1 \cdot P(A) + 0 (1 -  P(A)) = P(A)$
+
+## Problem 5
+
+The next gambling approach is termed the martingale. Suppose you start with \$$k$,
+and choose to bet in the next way:
+
+| -  Bet \$1 on an coin flip
+| - If you loose (coin shows tails), then bet again \$2 on another coin flip
+| - If you loose again, then bet \$4 on another coin flip
+
+|       $\vdots$ 
+
+| - If you loose again, then bet \$$2^n$ on play (toss) $n+1$
+
+That is, on the $n$ - th trial, bet \$$2^{n - 1}$ so long as you lose; as soon as you win, quit. The future toss is $n+1$ and we bet $2^n$. The past toss is $n - 2$ and we bet $2^{n - 2}$
+
+i) Show that you are certain to win \$1, every time you use the strategy. Hint. Let T = the (random time) you stop playing. How to describe the profit at this specific time? Show that it always equals one
+
+At $T_{k, S_n} = n$ is our time that we stop playing
+
+$$
+\begin{array}{c|c}
+\textrm{Bet} & \textrm{Trial} \\ \hline
+1 & 1st \\
+2 & 2nd \\
+4 & 3rd \\
+\vdots & \vdots\\
+2^{n -  1} & nth
+\end{array}
+$$
+ 
+At the $n$ - th trial, the bet we have is our win. The previous bets that we made are counted as losses since we stop once we win. So,
+$$
+S_n = 2^{n - 1} -  (1 + 2 + 4 + \ldots + 2^{n - 2}) \\
+= 2^{n - 1} -  (2^{0} + 2^{1} + 2^{2} + \ldots + 2^{n - 2})
+$$
+The second term is a geometric series $\sum_{i=1}^n a_i r^j = \frac{1 - r^{n+1}}{1 - r}$ with $r = 2$
+Since we've factored out the negative sign from the right term:
+
+$$
+S_n = 2^{n - 1} -  \left(\frac{2^{(n - 2)+1} - 1}{2 - 1}\right) \\
+= 2^{n - 1} -  (2^n -  1) \\
+= 1
+$$
+
+
+ii) Find the expected amount of loss before your first win. Hint. If you happen to win at time T = n, then the total amount of loss before that is $(1 + 2 + 4 + \ldots + 2^{n - 2})$
+
+Goal: $E[\textrm{loss before first win}] =  \sum_{i=1}^n g(x) P(x)^n$
+
+$P(x) = 1/2$ where $X$ is the event that we land on tails and lose.
+
+$$
+\begin{array}{c|c|c|c}
+\textrm{Prob} & \textrm{Bet} & \textrm{Trial} & \textrm{Loss before win} \\ \hline
+(1/2)& 1 & 1 & 0 \\
+(1/2)^2& 2 & 2 & 1 \\
+(1/2)^3& 4 & 3 & 2 \\
+& \vdots & \vdots & \vdots \\
+(1/2)^n& 2^{n - 1} & n & 2^{n - 2}
+\end{array}
+$$
+The equation comes out to be:
+$$
+\begin{aligned}
+&= 0(1/2) + 1(1/2)^2 + (1+2)(1/2)^3 + \ldots + (1+2+3+\ldots+2^{n - 2})(1/2)^n \\
+&= \sum_{n=1}^\infty (1+2+\ldots+2^{n - 2})(1/2)^n \\
+\textrm{Recognize finite geometric sum}\\
+&= \sum_{n=1}^\infty \frac{1 - 2^{(n - 2)+1}}{1 - 2}(1/2)^n \\
+&= \sum_{n=1}^\infty  - (1 - 2^{n - 1})(1/2)^n \\
+&= \sum_{n=1}^\infty\frac{2^{n - 1}}{2^n} -  \sum_{i=1}^\infty \frac{1}{2^n} \\
+&= \infty -  c
+\end{aligned}
+$$
+
+## Problem 6 
+
+Suppose we have a simple random walk $S_n = \sum_{i=1}^n X_i$ where $S_0 = 0$ and $p =2/5$ What is the probability that $P(S_4 \ge 2, S_8 \ge 6)$?
+
+$$
+\begin{aligned}
+= P(S_8 \ge 6 | S_4 \ge 2)P(S_4 \ge 2) \\
+\textrm{condition on } S_4
+\end{aligned}
+$$
+
+| 2 possible paths:
+|         -  3 up, 1 down
+|         -  4 up, 0 down
+| $2k -  4 = S_4 \Rightarrow 2k  - 4 \ge 2 \rightarrow k \ge 3$
+$$
+\begin{aligned}
+&= P(S_8 \ge 6 | S_4 = 2)P(S_4 = 2) + P(S_8 \ge 6 | S_4 = 4)P(S_4 = 4) \\
+&= P(S_8 - S_4 \ge 6 - 2)P(S_4 = 2) + P(S_8  - S_4 \ge 6 - 4)P(S_4 = 4) \\
+&= P(S_4  - S_0 \ge 4) P(S_4 = 2) + P(S_4  - S_0 \ge 2)P(S_4 = 4) \\
+\end{aligned}
+$$
+
+| break,
+| $P(S_4  - S_0 \ge 4)$ has 1 possible path:
+| 4 up, 0 down. $2k  - 4 \ge 4 \rightarrow k \ge 4$
+|
+| $P(S_4  - S_0 \ge 2)$ has 2 possible paths, same as $P(S_4 \ge 2)$
+$$
+\begin{aligned}
+&= P(S_4  - S_0 \ge 4) P(S_4 \ge 2) + P(S_4 =4)\left(P(S_4 = 2) + P(S_4 =4)\right) \\
+&= {4 \choose 4}p^4 \cdot {4 \choose 3}p^3q + {4 \choose 4}p^4\left({4 \choose 3}p^3q + {4 \choose 4}p^4\right) \\
+&= 4p^7q + p^4(4p^3q + p^4) \\
+&= p^8 + 8p^7q \\
+&= 0.00851968
+\end{aligned}
+$$
+
+## Problem 7
+
+Let $(S_n)_n$ be a simple random walk with $p = 2/3$ Find,
+$$
+P(S_8 = 4, S_{14} = 6)
+$$
+
+$$
+\begin{aligned}
+P(S_8 = 4, S_{14} = 6) &= \\
+&= P(S_{14}=6 | S_8 =4)P(S_8=4) \\
+&= P(S_{14}  - S_8 = 6 - 4) {8 \choose 6}(2/3)^6 (1/3)^2 \\
+&= P(S_6  - S_0 = 2) {8 \choose 6} (2/3)^6 (1/3)^2 \\
+&= {6 \choose 2}(2/3)^2(1/3) \cdot {8 \choose 6}(2/3)^6(1/3)^2
+\end{aligned}
+$$
+
+## Problem 8
+
+Let $(S_n)_n$ be a simple random walk with $S_0 = 1$ and $p = .4$. Compute $P(S_5=2, S_9 = 0)$
+conditional on the following initial distribution: $S_0 = 0$ with probability $0.3$, $S_0 = 1$ with probability $0.3$, and $S_0 = 3$ with probability $0.4$
+
+$$
+\begin{aligned}
+P(S_5 = 2, S_9 = 0) &= P(S_9 = 0 | S_5 =2)P(S_5 =2) \\
+\end{aligned}
+$$
+
+| Note:
+| $P(S_9=0|S_5=2)$ does not depend on $S_0$
+| $P(S_5 =2)$ does depend on $S_0$
+|
+| Condition on $P(S_5 =2)$ and break into 3 cases for $S_0$:
+$$
+S_0 = \begin{cases} \textrm{Case A: } 0, & 0.3 \\ \textrm{Case B: } 1, & 0.3 \\ \textrm{Case C: } 3, & 0.4 \end{cases}
+$$
+
+Solve $P(S_9 =0 |S_5 =2) =$
+$$
+\begin{aligned}
+&= P(S_9  - S_5 = 0 - 2) \\
+&= P(S_4 -  S_0 =  - 2) \\
+&= {4 \choose 3} p^3q
+\end{aligned}
+$$
+
+## Problem 9
+
+Let $(S_n)_n$ be a simple random walk with $S_0 = 1$ and $p = 0.4$. Find $P(S_3 = 2, S_7 =2, S_{12} = 1)$
+
+$$
+\begin{aligned}
+P(S_3 = 2, S_7 = 2, S_{12} = 1) &= P(S_3 =2) P(S_7 = 2 | S_3 =2) P(S_{12}=1 | S_3 = 2, S_7 = 2) \\
+\textrm{By Markov property:}\\
+&= P(S_3 =2) P(S_7 = 2 | S_3 = 2) P(S_{12} = 1 | S_7 = 2) \\
+&= P(S_3 = 2)P(S_7 -  S_3 = 2 - 2) P(S_{12} -  S_7 = 1 - 2)\\
+&= {3 \choose 2} p^2q {4 \choose 2} p^2q^2{5 \choose 2}p^2q^3 \\
+&= 3(0.4)^2(0.6) \cdot 3(0.4)^2(0.6)^2\cdot10(0.4)^2(0.6)^3 \\
+&= \boxed{0.01719}
+\end{aligned}
+$$
+
+## Problem 10
+
+| Let $(S_n)_n$ be a symmetric random walk. Find $P(T_{03} \le 7)$
+| 
+| Recall $T_{0,b} = \frac{b}{n}P(S_n = b)$
+$$
+\begin{aligned}
+T_{0,3} = \frac{3}{n}P(S_n = 3)
+\end{aligned}
+$$
+
+What $n$ satisfies?
+
+| Minimum steps: 3
+| 
+| $n=3 \rightarrow \frac{3}{3}P(S_{3} = 3)$
+|         3 up, 0 down $\checkmark$
+|         $= P(S_3 = 3) = {3 \choose 3}p^3$
+| $n=4 \rightarrow \frac{3}{4}P(S_4 = 3)$
+|         is invalid$, 4 +3 = 7$ which is odd
+| $n=5 \rightarrow \frac{3}{5}P(S_5 = 3)$
+|         4 up, 1 down $\checkmark$
+| $\vdots$
+| 
+| $n=2k -  3$ where k is any integer.

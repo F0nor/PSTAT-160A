@@ -1,0 +1,403 @@
+---
+title: "Final Project V1"
+author: "Felix Ngo"
+date: "2025-09-13"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts=list(width.cutoff = 50)}
+knitr::opts_chunk$set(echo = TRUE)
+library(expm)
+library(knitr)
+library(kableExtra)
+library(ggplot2)
+```
+
+# Problem 1
+
+| Markov Chains can be used to model a myriad of real-world scenarios. The assumption we must make is that our model only depends on the most recent time step, and nothing before. That is,
+
+$$
+P(X_{n+1} = j | X_0 = i_0, X_1, =i_1, \ldots, X_n=i) = P(X_{n+1} = j| X_n = i)
+$$
+
+| The following dataset is used to model daily current speeds in San Diego, with $\{0\}$ being "no speed" and $\{6\}$ representing the “fastest speed”. So, the transition matrix equals
+
+$$
+P = 
+\begin{pmatrix} 
+ 0.756 & 0.113 & 0.129 & 0.002 & 0 & 0 & 0\\
+  0.174 & 0.821& 0.004& 0.001& 0& 0& 0 \\
+  0.141& 0.001& 0.776& 0.082& 0& 0& 0 \\
+  0.003& 0& 0.192& 0.753& 0.052& 0& 0 \\
+  0& 0& 0.002& 0.227& 0.735& 0.036& 0 \\
+  0& 0& 0& 0.007& 0.367& 0.604& 0.022 \\
+  0& 0& 0& 0& 0.053& 0.158& 0.789
+\end{pmatrix}
+$$
+
+| With $S = \{0,1,2,3,4,5,6\}$
+|
+| - $\boxed{P^n \textrm{ represents the transition probability matrix of current speeds at day n.}}$
+|
+| - $P^7$: 
+
+```{r}
+P <- matrix(c(
+  0.756, 0.113, 0.129, 0.002, 0, 0, 0,
+  0.174, 0.821, 0.004, 0.001, 0, 0, 0,
+  0.141, 0.001, 0.776, 0.082, 0, 0, 0,
+  0.003, 0, 0.192, 0.753, 0.052, 0, 0,
+  0, 0, 0.002, 0.227, 0.735, 0.036, 0,
+  0, 0, 0, 0.007, 0.367, 0.604, 0.022,
+  0, 0, 0, 0, 0.053, 0.158, 0.789),
+  nrow = 7, byrow = TRUE
+)
+
+P_7 <- P %^% 7
+
+
+#kable(round(P_7, 6), caption = "Transition probabilities of P^7") %>%
+  #kable_styling()
+
+```
+
+
+$$
+\boxed{P^7 = 
+\begin{pmatrix}
+0.388182 &	0.251905 &	0.278526 & 	0.073544 &	0.007522 &	0.000314 &	0.000006\\
+0.390900 &	0.401123 &	0.173363 &	0.032163 &	0.002372 &	0.000078 &	0.000001\\
+0.300702 &	0.117049 &	0.390974 &	0.163754 &	0.025925 &	0.001548 &	0.000048\\
+0.181055 &	0.045339 &	0.381778 &	0.298851 &	0.084880 &	0.007684 &	0.000412\\
+0.081924 &	0.013362 &	0.268559 &	0.372566 &	0.227965 &	0.032263 &	0.003360\\
+0.036918 &	0.004144 &	0.171543 &	0.353123 &	0.335346 &	0.076772 &	0.022154\\
+0.011176 &	0.000965 &	0.069143 &	0.208955 &	0.335676 &	0.167201 &	0.206885
+\end{pmatrix}}
+$$
+
+|
+| ii) Assume that the current speed, in state i, equals $15 \times i$ miles per hour. For example, the
+current speed at state $2$ is $30$ miles/hr, and at state $5$ it’s $75$ miles/hr.
+
+| Goal: 
+
+$$
+E[\textrm{speed at day }n | X_0 = 0] = \sum_{i =0}^6 (15 \cdot i)P^n_{0,i}
+$$
+
+| For all states, the current speed is: 
+
+$$
+v = (0, 15, 30, 45, 60, 75, 90)
+$$
+
+| For 1 week starting at state 0, we can calculate:
+
+$$
+\sum_{i =0}^6 v_iP^7_{0,i}
+$$
+
+| Now calculating the expected speed after 1 week given we start at state 0:
+
+```{r}
+Espeed <- 0
+v <- c(0,15,30,45,60,75,90)
+for(i in 0:6){
+  Espeed <- Espeed + P_7[1,i+1] * v[i+1]
+}
+```
+
+| 
+| So, the expected speed after week 1 given we start at state 0 is $\boxed{15.9193}$
+|
+
+| iii) Assume $X_0 = 0$, and let's say we wish to compute, $H_n = P(X_n = 6 | X_0 = 0)$; the probability that there will be a strong current, $n$ days from now.
+
+| creating a for loop to evaluate $H_n$ for $n \in \{1,2,3, \ldots, 100\}$
+
+$$
+\begin{aligned}
+H_n &= P(X_n = 6 | X_0 = 0) \\
+&= P^n_{0,6} 
+\end{aligned}
+$$
+
+```{r}
+n <- 100
+H <- 1:n
+for (i in 1:n){ 
+  P_n <- P %^% i
+  H[i] <- P_n[1,7]
+}
+H_df <- data.frame(
+  Day = 1:n,
+  P_Xn_6 = round(H, 6)
+)
+
+ggplot(H_df, aes(x = Day, y = P_Xn_6)) +
+  geom_line(color = "blue") +
+  geom_point(color = "red") +
+  labs(
+    title = "Probability of a strong current over Days",
+    x = "Day",
+    y = "H_n"
+  )
+
+```
+
+$$
+
+\boxed{\begin{aligned}
+\textrm{I notice that at a large } n, \\
+\textrm{day } 65 \textrm{ and above, the probability of a strong current } (H_n) \\
+\textrm{ converges to } 2.950e-04. \\
+\textrm{ This probability corresponds with the stationary distribution and stationary distribution for } \pi_6
+\end{aligned}}
+
+$$
+
+|
+
+
+# Problem 2
+
+| i) the stationary distribution of matrix $P$, I've already calculated:
+|
+| 
+
+we must note that $P$ is a regular matrix. 
+
+| $P^7_{i,j} > 0$ for $i,j \in S$
+
+| Thus, this means that there is both a limiting distribution and a unique stationary distribution:
+| And since the stationary distribution is equal to the limiting distribution, we can calculate $P^n$ at large $n$ and take any row since  all rows converge to the stationary distribution.
+
+$$
+\lim_{n \to \infty} P^n = \lambda = \pi \\
+$$
+
+```{r}
+Plarge <- P %^% 200 
+pi_est <- Plarge[1, ]
+pi_est <- round(pi_est, 6)
+pi_est
+```
+
+
+$$
+\boxed{\pi = (0.324586, 0.206604, 0.303931, 0.131889, 0.029862, 0.002833, 0.000295 )}
+$$
+
+|
+| ii) For what proportion of time, in the long run, is the current speed more than 60 miles
+per hour?
+| 
+| Note, current speed is: $15 \cdot i$
+| So, $15 \cdot i > 60 \rightarrow i >  4$
+| Goal: 
+
+$$
+\begin{aligned}
+\sum_{i = 5}^6 \lambda_i = \lambda_5 + \lambda_6 &= \pi_5 + \pi_6 \\
+&= 0.002833 + 0.000295 \\
+&= 0.003128
+\end{aligned}
+$$
+
+| 
+|
+| Definition of irreducible is: that there is only one communication class. This implies that every state is able to communicate with one another given $n$ steps and can be expressed as such:
+
+$$
+\forall i,j \in S, \exists n : P^n_{i,j} > 0
+$$
+
+| Since $P$ is a regular matrix, the definition of a regular matrix satisfies this condition and so $P$ is also irreducible.
+|
+| Therefore, the average amount of time it should take for the chain to return to 0 is:
+
+$$
+\begin{aligned}
+\mu_0 &= \frac{1}{\pi_0} \\
+&= \frac{1}{0.324586}\\
+&= \boxed{3.081094405}
+\end{aligned}
+$$
+
+|
+| iii) Let’s check this result numerically. First, simulate $N=105$ observations of the chain where
+$X_0 =0$ and the law is governed by transition matrix $P$ . For each simulation, count the
+number of steps it takes until the process hits $0$. By law of large numbers, the average of
+those number of steps is a pretty good estimate of $\mu_0$. Compare your numerical result with
+the one calculated before
+
+|
+| Simulation:
+
+```{r}
+set.seed(9132025)
+N <- 10^5
+return_times <- 0
+
+# start at 0, add 1 at the row index to account for R indexing
+
+for(i in 1:N){
+  state <- 0
+  steps <- 0
+  while(state != 0 || steps == 0){
+    state <- sample(0:6, 1, prob=P[state+1,])
+    steps <- steps + 1
+  }
+  return_times[i] <- steps
+}
+
+# estimate of mu_0
+mu_0_est <- mean(return_times)
+
+```
+
+| Here, our estimation: $\boxed{3.09264}$ is very close to our actual value. 
+
+# Problem 3
+
+| Consider a Markov Chain $(X_n)_n$ with $S = \{0,1,2,3,4\}$ and.
+
+$$
+P = 
+\begin{pmatrix}
+0.2 & 0.6 & 0 & 0 & 0.2 \\
+0.4 & 0 & 0.4 & 0 & 0.2 \\
+0 & 0.7 & 0.2 & 0.1 & 0 \\
+0 & 0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 0 & 1
+\end{pmatrix}
+$$
+
+| i) Describe what happens to the process $(X_n)_n$ in the long run. First compute $P^n$ for
+$n = 10, 25,$ and $100$. And based on the trend observed, guess what $\lim_{n}P^n$ might be.
+
+```{r}
+P2 <- matrix(c(0.2 , 0.6 , 0 , 0 , 0.2, 
+              0.4 , 0 , 0.4 , 0 , 0.2,
+              0 , 0.7 , 0.2 , 0.1 , 0,
+              0 , 0 , 0 , 1 , 0,
+              0 , 0 , 0 , 0 , 1), 
+            nrow = 5, byrow=TRUE)
+
+P2_10 <- P2 %^% 10
+P2_25 <- P2 %^% 25
+P2_100 <- P2 %^% 100
+
+kable(formatC(P2_10, format = 'e', digits = 3), caption = "$P^{10}$") %>%
+  kable_styling()
+kable(formatC(P2_25, format = 'e', digits = 3), caption = "$P^{25}$") %>%
+  kable_styling()
+kable(formatC(P2_100, format = 'e', digits = 3), caption = "$P^{100}$") %>%
+  kable_styling()
+
+```
+
+| 
+$$
+\boxed{
+\begin{aligned}
+\textrm{Based on the trend, I see that the limit may converge like }\\
+(0,0,0,1,1) \textrm{ since state 3 and 4 are absorbing states, and the class}\\
+\{0,1,2\} \textrm{ is transient and will eventually reach state 3 or 4 and stay there.}\\
+\textrm{ However, having state 3 and 4 with the probability of 1 is impossible.} 
+\end{aligned}
+}
+$$
+
+
+| ii) 
+|
+$$
+\boxed{
+\begin{aligned}
+\textrm{As stated before, having the probability of being in state 3 and 4 as 1 is impossible.}\\
+\textrm{Additionally, the fact that state } j \textrm{ for } j \in S \textrm{ is dependent on whether or not the}\\
+\textrm{starting state is in state 3 or 4 violates the definition of the limiting distribution:}\\
+\textrm{that }\lambda\textrm{ is independent from state }i. 
+\end{aligned}}
+$$
+
+
+| iii) Let $X_0 = 0$ Suppose we are interested in the total number of hits back to state $0$. Set,
+
+$$
+\mathbb{I}_k = 
+\begin{cases}
+1, & if \ X_k = 0\\
+0, & if \ X_k \ne 0
+\end{cases}
+$$
+
+| Then the random variable $T = \sum_{k=1}^{100} \mathbb{I}_k$ represents the *total* number of times the process reaches state $0$ in the first $100$ steps. We want to estimate $E[T | X_0 = 0]$ 
+|
+| Following our previous problem in estimating the average number of steps to hit a state, we can modify this process to find the number of times it hits a state:
+
+```{r}
+N <- 1000
+T <- 1:N
+
+# we start at 0
+
+for(i in 1:N){
+  state <- 0
+  times_hit <- 0
+  for(k in 1:100){
+    state <- sample(0:4, 1, prob=P2[state+1,])
+    if(state == 0){
+      times_hit <- times_hit+1
+    }
+  }
+  T[i] <- times_hit
+}
+
+# estimations:
+est_mean <- mean(T)
+
+T_df <- data.frame(T)
+
+# Histogram:
+
+ggplot(T_df, aes(x=T)) +
+  geom_histogram(bins = 50, binwidth = 1, fill = "steelblue", color = "white") +
+  scale_x_continuous(breaks = 0:10)+
+  scale_y_continuous(breaks = seq(0, 450, by = 25 )) +
+  labs( 
+    title = "Histogram of visits to state 0",
+      x = "T (number of visits to state 0)",
+      y = "Frequency"
+    ) 
+
+```
+
+| 
+`r est_mean`
+$$
+\boxed{
+\begin{aligned}
+\textrm{Our estimated mean for hitting state 0 is: }1.373\\
+\textrm{which suggests that the expected amount of times hitting state }0\textrm{ as }n\textrm{ gets large is }1.373 \approx 1 \textrm{ time.}\\
+\textrm{Given the distribution found in }P,\textrm{ our estimate for }E[T | X_0 = 0]\\
+\textrm{makes sense since only state 0 and 1 are able to reach state 1.}\\
+\textrm{Additionally, state 3 and 4 are absorbing states so once the chain enters 3 or 4 it will stay at 3 or 4.}\\
+\textrm{Thus, that's the likely reason why the mean is so small for hitting state 0 at a very large n.}
+\end{aligned}
+}
+$$
+
+|
+| We may also use the definition of expectation of visits:
+
+$$
+E[T | X_0 = 0] = \sum_{k=1}^{100} P(X_k = 0 | X_0 = 0) = \sum_{k=1}^{100} P^k_{0,0}
+$$
+
+
+| This is recognizable as the summation to prove recurrence or transience. Given that we know $0$ is transient, as $n \to \infty$ we would expect the sum to converge since $100$ steps would capture most visits. If it was recurrent, we would expect a far larger number and that it would not converge.

@@ -1,0 +1,166 @@
+---
+title: "Lecture 11 Review"
+author: "Felix Ngo"
+date: "2025-08-20"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+| **Def** MC: A sequence of RVs, $(X_n)_n$, the MP says, 
+| $\star$ future is independent from past (given present)
+| $\star$ One step transition probabilities
+$$
+P(X_{n=+1} = j | X_0 = i_{0}, X_1 = X_1 \ldots , X_n = i) \\
+= P(X_{n+1} = j | X_n  = i) 
+$$
+
+| Ex (cont):
+| Used the property: $P(A \cap B | C) = P(A | B \cap C) P(B | C)$
+| Proof:
+$$
+P(A \cap B | C) = \frac{P(A \cap B \cap C)}{P(C)} \\
+= \frac{P(A | B) P(B)}{P(C)} \\
+= P(A | B) \cdot \frac{P(B)}{P(C)}
+$$
+
+| Ex continued: $(X_n)_n = MC =$ Weather in SB @ time $n$
+| $S = \{s,r,c\}; P = \begin{array}{c|c|c|c} & S & R & C \\ \hline s & .2 & .6 & .2 \\ r & .1 & .8 & .1 \\ c & .1 & .6 & .3 \end{array}$
+| $P(X_2 = s | X_0 = r)$
+$$
+\begin{aligned}
+&= \sum_{k \in S}P(X_2 = s, X_1 = k | X_0 =r) \\
+&= \sum_{k \in S}P(X_2 = s | X_1 = k, X_0 = r) P(X_1 = k | X_0 = r)\\
+&= \sum_{k \in S} P(X_2 = s |X_1 = k) P(X_1 = k |X_0 = r) \\
+&= \sum_{k \in S} P(X_1 = s | X_0 = k) P(X_1 = k | X_0 = r) \\
+&= \sum_{k \in S} P_{r,k} \cdot P_{k,s} \\
+&= [P^2]_{[r,s]}
+\end{aligned}
+$$
+
+| **Review** Two matrices $A$ and $B$, $[A \times B]_{i,j} = (\textrm{ith row of }A) \cdot (\textrm{jth column of } B)$
+| $= \sum_{k \in S} a_{ik}b_{kj}$
+|
+| So the probability of $(X_n)$ at time $2$ we just $P^2$
+
+## n-step transition probabilities
+
+**Def** Given a MC $(X_n)_n$, if ware interested in 
+$$
+P(X_n = j | X_0 = i) \rightarrow \textrm{ this is called our n-step transition probability}
+$$
+
+| $\star$ How to compute $P(X_n = j | X_0 = i)$?
+|         We can take $P$ and raise it $P^n$ (n-step transition probabilities between all states)
+|
+| $\star$ Proof for $n \ge 2$
+| Let $n = r + s$ (for some r and s)
+$$
+\begin{aligned}
+P(X_{r + s} = j | X_0 = i) &= \sum_{k \in S}P(X_{r + s} = j, X_r = k | X_0 = i)\\
+&= \sum_{k \in S}P(X_{r + s} = j| X_r =k, X_0 = i) P(X_r = k | X_0 = i) \\
+&= \sum_{k \in S}P(X_{r+s} = j | X_r = k) P(X_r = k | S_0 = s)\\
+&= \sum_{k \in S} P(X_s = j | X_0 = k) P(X_r = k |X_0 = s) \\
+&= \sum_{k \in S} P_{s,k}^r \cdot P_{k,j}^s
+\end{aligned}
+$$
+
+Case: 
+
+1) $n = 2: r = 1, s= 1$
+$$
+P(X_2 =j | X_0 = i) = \sum_{k \in S}P_{i,k} P_{k,j} \stackrel{def}{=} (P^2)_{[i,j]}
+$$
+
+2) $n = 3: r = 2, s =1$
+$$
+P(X_3 = j | X_0 = i) = \sum_{k \in S} P_{s,k}^2 \cdot P_{k, j} \stackrel{def}{=}(P^3)_{[i,j]}
+$$
+
+Induction:
+$$
+P(X_n = j | X_0 = i) = (P^n)_{i,j}
+$$
+
+Exs:
+
+1) Let $(X_n)_n$ be a MC : $S = \{1,2,3\}$
+$$
+P = \begin{array}{c|c|c|c}
+& 1 & 2& 3 \\ \hline
+1 & .1 & .1 & .8 \\
+2 & .2& .4 & .4 \\
+3 & .3 & .7 & 0
+\end{array} 
+$$
+
+a) $P(X_7 = 1 | X_6 = 3) =$
+
+$$
+= P(X_1 = 1 | X_0 = 3) \\ 
+= P_{[3,1]} = 0.3
+$$
+
+b) $P(X_9 = 3 | X_7 = 1, X_2 = 2, X_1 =1) =$
+$$
+\begin{aligned}
+&= P(X_9 = 3 | X_7 =1) \\
+&= P(X_2 = 3 | X_0 =1) \\
+&= [P^2]_{1,3} \\
+&= (.1, .1, .8) \cdot (.8, .4, 0) \\
+&= (.8 \times 1) + (1 \times 4) + (8 \times 0) \\
+&= 0.08 + 0.04 = \boxed{0.12}
+\end{aligned}
+$$
+
+**Def** (transition graph); Suppose $(X_n)_n$ is a MC. A transition graph is a graph where the nodes are states and arrows are 1 step transition probability
+
+Ex: $P = \begin{array}{c|c|c} & 1 & 2 \\ \hline 1 & 1/2 & 1/2 \\ 2 & 3/4 & 1/4\end{array}$
+
+| Ex 2: The PSTAT department developed a Markov model to simulate graduation rates
+| - Students either 
+|         - drop out
+|         - repeat a year
+|         - move on to next year until graduate
+
+| * Students have a 3\% chance of  repeating a year
+| * Freshman and Sophomore have 6\% dropping rate
+| * Junior and Seniors have a 4\% dropping rate
+|
+| Let $X_n =$ your department standing at $t = n$.
+|
+| What is $S, P,$ and graph?
+|
+| - $S = \{\textrm{Freshman, Soph, Jun, Sen, dropped out, graduate}\}$
+| - $P = \begin{array}{c|c|c|c|c|c|c} & F& S & J & Sen & drop & grad \\ \hline  F & 0.03 & 0.91 & 0 & 0 & 0.06 & 0\\ S & 0 & 0.03 & 0.91 & 0 & 0.06 & 0 \\ J & 0 & 0 & 0.03 & 0.93 & 0.04 & 0\\ Sen & 0 & 0 & 0 & 0.03 & 0.04 & 0.93 \\ drop & 0 & 0 & 0 & 0 & 1 & 0 \\ grad & 0 &0 &0 &0 &0 &1 \end{array}$
+| - Graph: $F,S,Jr,Sen,drop,grad$ are all nodes. They all have recursive arrows of $0.03,0.03,0.03,0.03,1,1$ respectively. $drop\stackrel{0.06}{\leftarrow} F \stackrel{0.91}{\rightarrow} S$, $drop\stackrel{0.06}{\leftarrow} S \stackrel{0.91}{\rightarrow} Jr$
+|
+| Ex 3) 
+$$
+P = \begin{array}{c|c|c} 
+& 1 & 2 \\ \hline 
+1 & 1-0 & 0 \\
+2 & B&  1- B
+\end{array}
+$$
+
+| $(X_n)_n$ is MC, $S = \{1,2\}$
+| Find (for any $n$): $P^n_{1,1}$
+|
+| Matrix $P^{n+1} = P^n \cdot P$
+| $P^{n+1}_{1,1} = (P^n \cdot P)_{[1,1]}$
+| $\Rightarrow P^n = \begin{pmatrix} P^n_{1,1} & P^n_{1,2} \\ P^n_{2,1} & P^n_{2,2} \end{pmatrix} \Rightarrow P^n \cdot P = \begin{pmatrix} P^n_{1,1} & P^n_{1,2} \\ P^n_{2,1} & P^n_{2,2} \end{pmatrix} \begin{pmatrix} 1-\alpha & \alpha \\ B & 1-\alpha \end{pmatrix} = P^n_{1,1}(1-\alpha) + P^n_{1,2}(B)$
+|
+| $\star$ How to have an equation only in terms of $P^n_{1,1}$?
+$$
+P^n_{1,1} + P^n_{1,2} = 1 \\
+\Rightarrow P^n_{1,2} = 1-P^n_{1,1}
+$$
+
+
+
+

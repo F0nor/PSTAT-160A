@@ -1,0 +1,145 @@
+---
+title: "Lecture 9 Practice Midterm Solutions walk through"
+author: "Felix Ngo"
+date: "2025-08-18"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# 3 
+
+i) $(S_n)_n$ w/ $S_0 = 0; p = 2/3$
+
+N independent from $(S_n)_n$ with $N \sim Pois(5)$
+
+Find $E[S_n]$
+
+Law of total expected value(condition on what is unknown)
+
+Once we condition on $N = n$ we get 
+$$
+\begin{aligned}
+E[S_n | N = n] \stackrel{def}{=} E[\sum_{i=1}^N X_i | N = n]\\
+&= E[\sum_{i=1}^n X_i | N = n] \\
+\textrm{N is independent from } X_i's &= E[\sum_{i=1}^n X_i] \\
+&= E[X_n + ... + X_n]\\
+&= E[X_1] + ... + E[X_n] \\
+&= n \cdot E[X_1] \\
+&= n(1(2/3) - 1(1/3)) \\
+&= n(1/3)
+\end{aligned}
+$$
+
+Replace $n$ with $N$ and apply $E[]$
+$$
+E[N/3] = 1/3 E[N]  = 5/3 \textrm{ since } N \sim Pois(5) \\
+$$
+
+# 10
+
+$(S)n)_n$ is a simple symmetric RW.
+
+$P(T_{03} \le 7) = P(\textrm{hitting } y = 3, \textrm{ given } S_0 = 0 \textrm{ before } n = 7)$
+
+$$
+\begin{aligned}
+P(T_{03} = n) \frac{b}{n}  P(S_n = b) \\
+P(T_{03} = n) \frac{3}{n} P(S_n = b)
+\end{aligned}
+$$
+Problem: Find valid $n$
+
+| Try $n=3$
+| - $n=3$: 3 up moves 0 down moves
+| Try $n=4$
+| - $n = 4$: no moves possible
+| Try $n = 5$
+| - $n = 5$: +4 up moves, -1 down moves
+| Try $n=7$
+| - $n=7$: +5 up moves, -2 down moves
+
+# 4
+
+Let $X = \mathbb{I}_A$ where $P(A) > 0$
+
+a) Find $E[X^k]$
+
+Def: Given a discrete RV, $X_i$
+$$
+E[g(x)] = \sum_{\textrm{values g(x) can take}} g(x) \cdot P(x)
+$$
+
+$g(x) = X^k$
+
+What values can $g(x)$ take?
+
+$$
+X = \begin{cases}+1, & P(A) \\ 0, & 1-P(A) \end{cases}; 
+X^k = \begin{cases} 1, & P(A) \\ 0, & 1-P(A) \end{cases}
+$$
+$\Rightarrow E[X^k] = 1(P(A)) + 0(1-P(A)) = P(A)$
+
+
+# 5
+
+Suppose you begin with \$ $k$
+
+$$
+\begin{array}{c|c}
+\textrm{Bet} & \textrm{Trial} \\ \hline 
+1 & 1st \\ 2 & 2nd \\ 3 & 3rd \\ \vdots & \vdots\\2^{n-1} & n^{th}
+\end{array}
+$$
+
+a) Show that you are guaranteed to win $1.
+
+| Trial 1: wind $1
+| Trial 2: win $2
+| $\vdots$
+| Trial $n$: win \$ $2^{n-1}$, loss \$ $(1 + 2 + 4 + ... + 2^{2n-1})$
+
+Guaranteed profit:
+$$
+\begin{aligned}
+2^{n-1} - (1+2^1+2^2+...+2^{n-2}) \textrm{ (second term or loss is geometric series)}\\
+\textrm{recall } \sum_{j=0}^n r^j = \frac{1-r^{n+1}}{1-r}\\ 
+&= 2^{n-1} - \left(\frac{1-r^{n-2+1}}{1-2}\right) \\
+&= 2^{n-1} - (2^{n-1} - 1) = 1
+\end{aligned}
+$$
+We are guaranteed to win \$1
+
+Part 2:
+
+Find the expected amount we lose before our first win: $E[\textrm{loss before first win}]$
+
+$$
+E[\textrm{loss before win}]: 
+\begin{array} {c|c|c}
+\textrm{bet} & \textrm{trial} & \textrm{loss before win} \\ \hline 
+ 1 & 1 & 0 \\ 
+ 2 & 2& 1 \\
+ 4 & 3& 1+2 \\
+ \vdots & \vdots & \vdots \\
+ 2^{n-1} & n & 1+2 + \ldots + 2^{n-2}
+\end{array}
+$$
+
+$$
+\begin{aligned}
+\textrm{cont:} 
+\begin{array}{c|c}
+\textrm{Prob} & \\ \hline
+1/2 \\ (1/2)^2 \\ (1/2)^3 \\ \vdots \\ (1/2)^n 
+\end{array}
+\Rightarrow \textrm{Eqn: } 0(1/2) + 1(1/2)^2 + (1+2)(1/2)^3 + \ldots + (1+2+\ldots+2^{n-2})(1/2)^n \\ = \sum_{n=2}^{\infty} (1+ \ldots + 2^{n-2})(1/2)^n \\
+= \sum_{n=2}^\infty (\frac{1-2^{n-2+1}}{1-2})(1/2)^n \\
+= \sum_{n=2}^\infty (1+2^{n-1}) (1/2)^n \\
+= - \sum_{n=2}^\infty (1/2)^n + \sum_{n=2}^\infty \frac{2^{n-1}}{2^n} = c + \infty
+\end{aligned}
+$$

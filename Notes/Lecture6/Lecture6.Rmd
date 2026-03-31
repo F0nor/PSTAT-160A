@@ -1,0 +1,100 @@
+---
+title: "Lecture 6"
+author: "Felix Ngo"
+date: "2025-08-12"
+output:
+  pdf_document: default
+  html_document: default
+header-includes: \usepackage{amsmath}
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts = list(width.cutoff = 50)}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Review of Reflection Principle
+
+| **Def**: Let $N_{n-1}(0, b+1) =$ # of paths between $(0,0)$ and $(n-1, b+1)$
+|     $N_{n-1}^b (0, b-1) =$ # of paths between $(0,0)$ and $(n-1, b-1)$ but each path hits level b, at least once. 
+| $\star$ Lemma (reflection principle). $N_{n-1}(0, b+1) = N_{n-1}^b (0, b-1)$
+|
+| **Ex**: Suppose $(S_n)_n$ is a simple RW w/ $S_0 = 2$ and $S_{15} = 5$ Find the number of paths which don't hit $y= 6$
+| 
+| Sol: 
+|       $A = \{\textrm{paths between } (0,0) \rightarrow (15,5) \textrm{ which don't reach } y = 6\}$
+|       $B = \{ \textrm{paths between } (0,0) \rightarrow (15,5) \textrm{ which do reach } y = 6\}$
+|       $A \cup B = \{\textrm{paths between } (0,0) \rightarrow (15,5)\} = \Omega$
+|       Goal: #$A$, since $A \cap B = 0 \implies \# A = \# \Omega - \# B$
+|   # $\Omega$:
+$$
+\begin{aligned}
+P(S_15 - S_0 = 5-2) \\
+&= P(S_15 - S_0 = 3) \\
+&= {15 \choose 1/2(15+3)} x
+\end{aligned}
+$$
+
+|       Where ${15 \choose 1/2(15+3)}$ is the number of paths between points and $x$ is the probability of each path
+|
+|   # $B$: if we have a path in B, By reflection principle we reflected it to $(15,7)$. So the reflected path starts at $(0,2)$ and end $(15,7) \rightarrow P(S_{15} - S_0 = 7-2)$
+|     # $B$: ${15 \choose 1/2(15+5)} = {15 \choose 10}$
+|
+|
+|   Answer: ${15 \choose 9} - {15 \choose 10}$
+
+
+| **Ex** We can extend the reflection principle to:
+|       $N_{n-1}^b (0, b-l) = N_{n=1}(0, b+l)$
+|   $\star$Before: when $l = 1$
+|   path between $(0,0)$ and $(n-1, b-l)$ has to hit $y=b$    
+|
+|
+
+# First Passage Times (RW)
+
+| **Set-Up** Suppose you are interested in the first time our process reaches $y=b$  (assume $S_0 = a$)
+|
+| Define, $T_{ab} =$ first passage time $(S_0 = a)$
+|                     $= \textrm{min}\{n > 0 | S_n = b\}$(assuming we start at a)
+
+Useful for gambling prospects since you want to know if you will lose, win all your money...
+
+## Distribution of $T_{0b}$
+
+| **Theorem**: Define $F_{0b}(n)$ to be the distribution of $T_{0b}$.
+|       Then, $P(T_{0b} = n) = \frac{b}{n}P(S_n = b)$
+|
+| Proof: 
+|       $\{T_{0b} = n\}$ given start at 0, the first time $S_n = b$ happens at time n
+|       $T_{0b} \{T_{0b} = n\} = \{X_n =1, \textrm{ path between } (0,0) \& (n-1 ,n-1) \textrm{ cannot reach } b\}$
+|       $P(T_{0b} = n) = P(X_n = 1)P((0,0) \rightarrow (n-1, b-1)$ which does not hit $b$)
+|       $= P \cdot P((0,0) \rightarrow (n-1, b-1)$ which does not hit $b$)
+|       $= P \cdot P(C)$
+|
+|       $\star P(C) = \# C \cdot P(\textrm{each path } (0,0) \rightarrow (n-1, b-1)$
+|       $\# C:$ (Previous example)
+|                 # between $(0,0)$ and $(n-1, b-1)$ $-$ # between $(0,0)$ and $(n-1, b+1)$ 
+|       $= {n-1 \choose 1/2(n-1 + b-1)} - {n-1 \choose 1/2(n-1 + b+1)}$
+|       $= \left[{n-1 \choose 1/2(n+b) -1} - {n-1 \choose 1/2(n+b)}\right]p^{1/2(n+b)-1}q^{1/2(n-b)}$
+|       Combining it all,
+|       $= \left[{n-1 \choose 1/2(n+b) - 1} - {n-1 \choose 1/2n+b)}p^{1/2(n+b)}q^{1/2(n-b)}\right]$ 
+|       Simplify using Pascal's Theorem
+|       $= \frac{b}{n}{n \choose 1/2(n+b)}p^{1/2(n+b)}q^{1/2(n-b)}$
+
+## Distribution of Maximum
+
+| **Set-up**: Suppose we have a RW $(S_0 = 0)$, how to compute $P(\textrm{max }_{1 \le i \le n} \ S_i \ge k)?$ 
+|
+| Sol: to find $P(\textrm{max } S_i \ge k) = P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n \ge k) + P(\textrm{max }_{1 \le i \le n} S_n \ge k, S_n < k)$ We used law of Total Probability
+| (Partition $A_1 = \{S_n \ge k\}, A_2 = \{S_n < k\}$)
+|
+|
+| (1): $P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n \ge k) = P(S_n \ge k)$
+|     Q: If $A \subset B$ then $P(A \ cap B) = P(A)$
+|         if $A \subset B$: if A is true, then B is true
+|
+| (2) $P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n < k) = \sum_{l=1} P(\textrm{max }_{1 \le i \le n} S_n \ge k, S_n = k-l)$ 
+|         if $S_n < k$, then $S_N = k-1$ or $S_n = k-2, S_n = k-3...$
+|     $\star$ Each term: $P(\textrm{max }_{1 \le i \le n} S_i \ge k, S_n = k-l), l > 1$
+|       This means  that we start at 0 $(S_0 = 0)$ and that at $S_n$ we arrive at $(n, k-l)$. At some point in the path we reach or cross the line at $y = k$. Because of the reflection principle, if we reflect it the reflected point over k will be $(n, k + l)$
+|       Due to the principle: $= P(S_n > k-l)$

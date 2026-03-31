@@ -1,0 +1,155 @@
+---
+title: "Lecture 12 Markov Chains"
+author: "Felix Ngo"
+date: "2025-08-25"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Markov Chains
+
+**Def** A sequence of RVs $(X_n)_n$ is called a MC if,
+$$
+P(X_{n+1} = j | X_0 = i_0, X_1 = y, \ldots , X_n = i) \\
+= P(X_{n_1} = j | X_n = i)
+$$
+**Def:** n-step transition prob:
+$$
+P(X_n=j | X_0 = i) = [P^n]_{[i,j]}
+$$
+
+# Marginal Distribution of $(X_n)_n$
+
+**Def:** Given a sequence of RVs $(X_n)_n$, the marginal distribution of $X_n, P(X_n = i) \forall i \in S$
+
+Notation:
+
+$$
+\alpha^{(n)} := \textrm{vector} \Rightarrow [\alpha^{(n)}]_{[i]} - P(X_n = i) \\
+\alpha^{(0)} := \textrm{initial distribution of } (X_n)_n
+$$
+
+| $\star$ How to find $\alpha^{(n)}$ for any $n \in \mathbb{N}$, given $\alpha^{(0)}$ and $P$?
+| 
+| Claim: $[\alpha^{(n)}]_{[i]} = [\alpha^{0} \times P^n]_{[i]}$ 
+|
+| $\Rightarrow$ Proof: Goal: $(X_n = i)$ for any $i \in S$.
+
+So we condition on all possible states
+$$
+\begin{aligned}
+&= \sum_{j \in S} P(X_n = i \cap X_0 = j) \\
+&= \sum_{j \in S} P(X_n = i | X_0 = j)P(X_0 = j) \\
+&= \sum_{j \in S} P^n_{[j,i]} \alpha^0_{[j]} \\
+&= \sum_{j \in S} \alpha^0_{[j]}P^n_{[j,i]} \\
+&= [\alpha^0 \cdot P^n]_{[i]}
+\end{aligned}
+$$
+dimensions of $\alpha$ is $\alpha = |S| \times 1$ matrix
+
+| Ex) Let $(X_n)_n$ be a MC. $S=\{1,2,3\}$
+| $P = \begin{pmatrix} .1 & .3 & .6 \\ 0 & .4 & .6 \\ .3 & .2 & .5\end{pmatrix} \& \ \alpha^0 = (.2, .3, .5)$
+|
+| Compute:
+| a) $P(X_0 = 3| X_1 = 1) = \frac{P(X_0 = 3, X_1 = 1)}{P(X_1 = 1)}$ 
+$$
+\begin{aligned}
+&= \frac{P(X_1 = 1 |X_0 = 3)P(X_0 = 3)}{P(X_1 = 1)}\\
+\textrm{we find } P(X_1 = 1 | X_0 = 3) \textrm{ by looking at the matrix}\\
+\textrm{we look at row 3 and end at column 1}\\
+&= \frac{.3P(X_0 = 3)}{P(X_1 = 1)} = \frac{.3 \times .5}{P(X_1 =1)}\\
+\star n = 1 \cdot [\alpha^0 P^1]_{[1]}
+\end{aligned}
+$$
+
+
+| Find $\alpha^0 P^1 = (.2,.3,.5)P^1$
+| We find the first entry of that vector
+|
+| How to find $[\alpha^1]_{[1]}$?
+| Since it's 1 at the subscript we take the first column:
+| $(.2,.3,.5) \cdot \begin{pmatrix} .1 \\ 0 \\.3 \end{pmatrix}$
+| $\Rightarrow .2 (1) + .3(0) + .5 (.3) = .02 + .15 = .17$
+|
+| The superscript on $\alpha^1$ is the time
+| The subscript $[]_{[1]}$ is the state
+| 
+| Our final answer:
+$$
+= \frac{15}{17}
+$$
+
+| Ex 2) Let $(X_n)_n$ be a MC with $S = \{1,2,3\}$
+| $P = \begin{pmatrix}3/10 & 2/10 & 5/10 \\ 1/10 & 7/10 & 2/10 \\ 2/10 & 4/10 & 4/10 \end{pmatrix} \& \ \alpha^0 = (1/4,1/2,1/4)$
+| a) $P(X_2 = k) \forall k \in S_2$
+| $P(X_2 = k) = [\alpha^{(0)} \cdot P^2]_{[k]}$
+|
+| $\alpha P^2$
+| $P^2 = \begin{pmatrix} .21 & .4 & .39 \\ .14 & .59 & .27 \\ .18 & .48 & .34\end{pmatrix}$ 
+| $P^2_{[i,j]} = {ith \ row \choose of \ P} \cdot {jth \ column \choose of \ P} \Rightarrow (1/4,1.2,1/4)P^2$
+|                                                                                 $\Rightarrow (.1675, .515, .3175)$
+| Remember, the power is the time, and the entries in the matrix are the states:
+|
+| Martinal Distribution of $X_2$:
+$$
+.1675 = P(X_2 = 1) \\
+.515 = P(X_2 = 2) \\
+.3715 = P(X_2 = 3)
+$$
+
+b) Find $E[X_2] = 1(.1675) + 2(.515) + 3(.3715) = 2.15$
+
+| Ex) Let $Y_1, Y_3, Y_5$ is a sequence of RVs, 
+| Independent $\rightarrow P(Y_{2k+1} = 1) = P(Y_{2k + 1} = -1) = 1/2 \forall k \ge 1$
+| Let $1/2, 1/4, \ldots$ satisfy, $Y_{2k} = Y_{2k-1} \times Y_{2k + 1}$
+
+| a) Find P
+| $P_{[1,1]} =$ Prob of going to state 1, given that you start at 1, in 2 time step
+| We also know that evens can take negative: $Y_{2k} \in \{-1, 1\}$
+| and that for $Y_{2k -1} \times Y_{2k + 1}$ to be true, $Y_{2k  -1 }$ must be 1
+| $\Rightarrow P(Y_{2k+1} = 1 | Y_{2k} = 1) = P(Y_{2k - 1} = 1)$
+| $P(Y_{2k} = 1|Y_{2k-1} = 1) = 1/2 = P(Y_{2k + 1} = 1) = 1/2$
+|
+| $P_{1,1} = 1/2$
+| In same way, $P = \begin{pmatrix}1/2 & 1/2 \\ 1/2 & 1/2 \end{pmatrix}$
+| $\star$ Is it a Markov Chain?
+| $P(Y_{2k + 1}=1 | Y_{2k} = -1) = 1/2$ Looking at the first row, second column
+| $P(Y_{2k + 1} = 1 | Y_{2k} = -1, Y_{2k -1} = 1) = 0$ Since if $Y_{2k + 1} = -1$ then $Y_{2k} \ne 1$
+| $\Rightarrow$ is not a MC since it's time dependent
+
+# Joint Distributions of MC
+
+| We're asking what's the probability of observing multiple at the same time
+| Q: $P(X_5 = 3, X_2 = 10, X_6 = 7, \ldots , X_n = j)$?
+| Thm (MP): given a MC $(X_n)_n$, $P(X_{n,1} = i_1, X_{n,2} = i_2, \ldots, X_{n,m} = i_m)$
+| $= (\alpha^0P^{n_1})_{[i,1]}$ gives us the first time step
+| At time $n_1$ we reach $i_1$: $(\alpha^0P^{n_1})_{[i,1]}$ is the first term of our equation
+| At time $n_2$ we reach $i_2$: $(P^{n_2 - n_1})_[i_1, i_2]$
+| Equation so far: $(\alpha^0P^{n_1})_{[i,1]} \cdot (P^{n_2 - n_1})_[i_1, i_2] \cdot (P^{n_3 - n_2})_{[i_2, i_3]} \cdot \ldots \cdot (P^{n_m - n_{m-1}})_{[i_{m-1}, i_m]}$
+|
+| Ex (cont) $P(X_3 = 4, X_10 = 7, X_{11} = 2), \alpha^0$ (given)
+| $(\alpha^0P^3)_{[4]} \cdot P^{10 -3}_{[4,7]} \cdot P^{11 - 10}_{[7,2]}$ This is how we compute the joint distribution Markov case
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

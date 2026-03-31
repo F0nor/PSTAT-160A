@@ -1,0 +1,147 @@
+---
+title: "Lecture 7 RW continued"
+author: "Felix Ngo"
+date: "2025-08-13"
+output:
+  pdf_document: default
+  html_document: default
+header-includes: \usepackage{amsmath}
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts=list(width.cutoff=50)}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Review:
+
+##Distribution of T
+
+| **Def** Suppose we have a simple RW; starts at $S_0 = a$
+| The first=time the process reaches $y=b$, is denoted as $T_{ab} = \textrm{min}\{n >0 | S_n = b\}$
+| (The a is the starting and the b is the end point)
+|
+| **Hitting Theorem:** Suppose $S_0 = 0$ 
+| $P(T_{0b} = n) = \frac{b}{n}P(S_n = b); b > 0$
+|
+|
+| Proof outline: 
+$$
+\{T_{0b} = n\} = \{\textrm{first time } S_m = b \textrm{ happens at time } n\} \\
+\{X_n = 1\} \cap \{\textrm{ path between } (0,0) \& (n-1, b-1) \textrm{ cannot reach level } b\} \\
+P(A) = P \\
+P(C) = \# \textrm{ of paths x prob of each oath between } (0,0) \& (n-1, b-1) \textrm{ (which do not reach) } b \\
+\downarrow\\
+\left[(\textrm{total number of paths between paths)} - \textrm{(total number of paths which do reach y-b)}\right]p^{1/2(n+b)-1}q^{1/2(n-b)} \\
+\textrm{note: } {n - 1 \choose 1/2(n-1+b-1)} = {\textrm{total steps} \choose \textrm{up moves}}
+$$
+
+## Distribution of Maximum
+
+| $\star$ Suppose our RW is symmetric and $S_0 = 0$ Then, $P(\textrm{max}_{1 \le i \le n}S_i \ge k) = P(S_n \ge k) + P(S_n > k)$
+|
+| **Proof**
+$$
+\begin{aligned}
+\{\textrm{max}_{1 \le i \le n}S_i \ge k) = \{\textrm{max}_{1 \le i \le n}S_i \ge k \cap S_n \ge k\} \cup \{\textrm{max}_{1 \le i \le n} S_i \ge k \cap S_n < k\} \\
+\Longrightarrow P(\textrm{max}_{1 \le i \le n}S_i \ge k) = P(\textrm{max}_{1 \le i \le n}S_i \ge k,
+S_n \ge k) + P(\textrm{max}_{1 \le i \le n}S_i \ge k, S_n < k)\\
+\textrm{If the end point, }(S_n), \textrm{ is at least k, then the max must be at least k as well. So remove for redundancy: max}_{1 \le i \le n}S_i \ge k \\
+= P(S_n \ge k) + P(\textrm{max}_{1 \le i \le n}S_i \ge k, S_n <k) \\
+\star P(\textrm{max}_{1 \le i \le n}S_i \ge k, S_n <k)
+\end{aligned}
+$$
+
+| Claim 1: max$_{1 \le i \le n} S_i \ge k \Longleftrightarrow T_{0k} \le n$
+$$
+\begin{aligned}
+&= P(T_{0k} \le n, S_n < k) \\
+&= \sum_{l =1} P(T_{0k} \le n, S_n = k-l) \\
+\textrm{by symmetry and reflexive principle:} \\
+&= \sum_{l=1}P(S_n = k+l)
+\end{aligned}
+$$
+
+Final:
+
+$$
+\begin{aligned}
+= P(max_{1 \le i \le n}S_i \ge k) &= P(S_n \ge k) + \sum_{l=1}P(S_n = k+l) \\
+&= P(S_n \ge k) + P(S_n > k) \\
+\textrm{For symmetric walk:} \\
+&= 2P(S_n \le k) - P(S_n = k)
+\end{aligned}
+$$
+
+
+**Ex**: 1) Suppose we have a simple symmetric RW $(S_0 = 0)$ What's the probability that max$_{1 \le i \le 8} S_i = 6$
+
+Let $M_8 = \textrm{max}_{1 \le i \le 8}S_i \Longleftrightarrow P(M_8 = 6)$
+
+$$
+\begin{aligned}
+P(\textrm{max}_{1 \le i \le 8}S_i = 6) &= P(\textrm{max}_{1 \le i \le 8} S_i \ge 6) - P(M_8 \ge 7) \\
+&= P(S_8 \ge 6) + P(S_8 > 6) - P(S_8 \ge 7) - P(S_8 > 7) \\
+&= (P(S_8 \ge 6) - P(S_8 \ge 7)) + (P(S_8 > 6) - P(S_8 > 7))
+\end{aligned}
+$$
+$$
+\begin{aligned}
+&T1: P(S_8 = 6) \\
+&T2: P(S \ge 7)  - P(S_8 \ge 8) \\
+= P(S_8 = 7) \\
+P(M_8 = 6) = P(S_8 = 6) + P(S_8 = 7)
+\end{aligned}
+$$
+$$
+\begin{aligned}
+\textrm{Since } 8 + 7 \textrm{ is odd, } P(S_8 = 7) = 0\\
+P(M_8 = 6) = {8 \choose 1/2(8 + 6)} \frac{1}{2}^8 + 0
+\end{aligned}
+$$
+Thus concludes this example of an application of the maximum distribution
+
+|
+| **Ex** 2: Consider a simple, symmetric RW, $S_0 = 0$
+| Find $P(\textrm{max}_{1 \le i \le 16} \ge 6 | S_16 = 2)$
+$$
+\begin{aligned}
+&= \frac{P(\textrm{max}_{1 \le i \le 6} S_i \ge 6, S_{16} = 2)}{P(S_{16} = 2)} \\
+\star P(S_{16
+} = 2) = {16 \choose 1/2(16 + 2)}\frac{1}{2}{16} = {16 \choose 9} \frac{1}{2}^{16} \\
+\star P(\textrm{max}_{1 \le i \le 16}S_i \ge 6, S_{16} = 2) = P(S_{16} = 10)
+\end{aligned}
+$$
+
+| We reflect the point $(16,2)$ by using the reflection principle and reflect it over $y=6$. The reflected point is $(16,10)$
+| Since it's symmetric, the distribution is equal and the probability is equal.
+| Also, $S_{16} = 10 \Longrightarrow \textrm{max}_{1 \le i \le 16} S_i \ge 6 \Longrightarrow \textrm{max}_{1 \le i \le 16} S_i \ge 10$
+
+The answer is:
+$$
+\frac{{16 \choose 9} \frac{1}{2}^{16}}{{16 \choose 1/2(16 + 10)}\frac{1}{2}^{16}} = \frac{{16 \choose 13}}{{16 \choose 9}}
+$$
+
+# First Passage Properties
+
+| **Clam 1** First passage times are independent over "non-overlapping" times (Since each $X_1$)
+|
+|       **Ex**: $T_{01}$ independent $T_{23}$ (since $(0,1) \cap (2,3) = \emptyset$)
+|
+| **Claim 2** First passage times are identically distributed over intervals of same length
+|
+|       **Ex**: The amount of times it takes us to get from -1 to 0 ($T_{-10}$) has the same distribution as travelling from 0 to 1 ($T_{01}$) because they both have length 1. 
+|             $T_{-10} \stackrel{dist}{=} T_{10}$ i.e, $T_{ab} \stackrel{dist}{=} T_{cd}$ if $|a-b| = |c -b|$
+|
+|
+| **Theorem**
+|       *Set-up*
+|               $\star$ Suppose we have a RW. $S_0 = 0$
+|
+|       *Statement* $S_n$ will eventually reach 1?!
+|               $\star$ If $p \ge q$, then $T_{01}$ is finite for certain
+|                   If $p < q$, then $T{01}$ is finite with Probability, $\frac{p}{q}$ meaning there is a chance
+
+| **Proof**
+|       $T_{01}$ is finite $\Longleftrightarrow P(T_{01} = + \infty) = 0$
+|                           $\Longleftrightarrow P(T_{01} < \infty) = 1$
+|

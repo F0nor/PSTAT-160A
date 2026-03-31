@@ -1,0 +1,138 @@
+---
+title: "Lecture 8 RW First Passage Proof"
+author: "Felix Ngo"
+date: "2025-08-14"
+output:
+  pdf_document: default
+  html_document: default
+header-includes: \usepackage{amsmath}
+---
+
+```{r setup, include=FALSE, tidy=TRUE, tidy.opts=list(width.cutoff=50)}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# Review
+
+| **Def**: (First Passage Time)
+| We have a simple RW, the first passage time to level $b$, $T_{0b} = min \{n >0 |  S_n = b\}$
+| 
+| $\star$ Two properties
+|       1) First passage times are independent over non-overlapping times. For ex: $T_{03}$ is completely independent from $T_{4, 10}$ but not for $T_{3, 10}$
+|       2) First passage times are identically distributed over interval of the same length (not overlapping)
+$$
+T_{01} \stackrel{d}{=} T_{-1 |3|} ; T_{01} \stackrel{d}{=} T_{-10} \textrm{ interval length are same}
+$$
+
+| **Theorem** Suppose we have a simple RW. Given $S_0 = 0$, 
+|       if: 
+|                 1) $p \ge q$, then $T_{01}$ is finite w/ prob 1
+|                 2) $p < q$, then $T_{01}$ is only finite w/ prob $\frac{p}{q}$
+|
+|
+| **Proof**
+|       Def: $T_{01}$ to be finite $\Longleftrightarrow P(T_{01} < \infty)$.
+$$
+\begin{aligned}
+P(T_{01} < \infty) = P(T_{01} < \infty | X_1 = 1) \\
+P(X_1 = 1) + P(T_{01} < \infty | X_1 = -1) P(X_1 = -1)\\
+P(T_{01} < \infty | X_1 = 1) = 1 \checkmark \\
+P(T_{01} < \infty | X_1 = -1) = P(T_{-10} < \infty \cap T_{01} < \infty) \textrm{ (This is independent and non overlapping since it is a freshwalk after hitting 0)} \\
+= P(T_{-10} < \infty) P(T_{01} < \infty) \textrm{ (They have same distribution since they have same interval)}\\
+= P(T_{01} < \infty)^2
+\end{aligned}
+$$
+
+| $\star$ Substituting
+$$
+P(T_{01} < \infty) = p \cdot 1 + P(T_{01} < \infty)^2 \cdot q
+$$
+
+| Solve it:
+|         1) $P(T_{01} < \infty) = 1$ or
+|         2) $P(T_{01} < \infty) = p/q$
+|
+| $\star$ If $p \ge q, P(T_{01} <\infty) = 1)$ (Since $p/q \le 1$)
+| $\star$ If $p < q$ Proof by contradiction, assume $P(T_{01} < \infty) =1$ 
+|       $\rightarrow$ Step 1: $E[(\frac{q}{p})^1 + (\frac{q}{p})^1q] = q + p = 1$.
+|                       Step 2: 
+$$
+= E(\prod_{i=1}^n (\frac{q}{p})^{X_i}) \\
+= \prod_{i=1}^n E((\frac{q}{p})^{X_i}) \\
+= 1
+$$
+
+|                       Step 3: $E[(\frac{q}{p})^{S_{n}}] = E[ (\frac{q}{p})^{S_n} | T_{01} \le n] P(T_{01} \le n) + E[(\frac{q}{p})^{S_n} | T_{01} > n]P(_T{01} > n)$
+|                               Law of total expectation: $A = \{T_{01} \le n\}, B = \{T_{01} > n\}$
+|
+| $\star$ Under assumption, $P(T_{01} < \infty) = 1$
+$$
+\lim_{n \to \infty} P(T_{01} \le n) = 1 \\
+\lim_{n \to \infty} P(T_{01} > 0) = 0 \textrm{ (Complement Event)}
+$$
+
+| $\star E[(\frac{p}{q})^{S_n} | T_{01} \le n]$
+|       $T_{01} \rightarrow$ First time  $(S_n)_n$ reaches $y = 1 (\le n)$ 
+|
+| $S_n = S_{T_{01}} + X_{T_{01 + 1}} + ... + X_n$
+|        $= 1 + X_{T_{01}} + ... + X_n \ (*)$
+$$
+\Downarrow  \\
+E[(\frac{q}{p}^{(*)})] \\
+= \frac{q}{p} E[(\frac{q}{p}) \textrm{(raised to any sum)}] \\
+= \frac{q}{p} \cdot 1
+$$
+
+| 
+$$
+\star E[(\frac{q}{p})^{S_n} | T_{01} > n] \\
+\{T_{01} > n\} = \{S_n \textrm{ is negative } \forall_m \le n\} \textrm{ (negative means: } \le 0)\\
+\Rightarrow E[(\frac{q}{p})^{S_n} | T_{01} > n] \le 1 \Rightarrow ( = c)
+$$
+
+| $\star$ Summary: Assume $P(T_{01} < \infty) = 1$
+|
+$$
+1 = (\frac{q}{p}) P(T_{0} = n) + c P(T_{01} > n) \textrm{ where c is a constant, } c \le 1\\
+\textrm{Take } n \to \infty, 1 = (\frac{q}{p}) \cdot 1 + 0\\
+\Rightarrow 1 = \frac{q}{p} \Rightarrow \textrm{ contradiction of } p < q
+$$ 
+
+| If $p \ge q$ it will be 1. 
+|
+
+# Application of the Theorem
+
+| 1) If $p \ge q$, then we know $P(T_{01} < \infty) = 1$ What is the $E[T_{01}]$? 
+|
+| 
+|       Law of total expectation: 
+|             $A =\{X_1 = 1\}; P(X_1 =1)$
+|             $A = \{X_1 = -1\}; P(X_1 = -1)$
+
+$$
+\begin{aligned}
+\star E[T_{01}] = E[T_{01} | X_1 = 1] P(X_1 = 1) + E[T_{01} | X_1 = -1]P(X_1 = -1) \\
+= E[T_{01} | X_1 = 1] p + E[T_{01} | X_1 = -1] q \\
+\textrm{note: } E[T_{01} | X_1 = 1] = 1 \textrm{ and } E[T_{01} | X_1] = E[T_{-10}] + E[T_{01}] = 2E[T_{01}] \\
+\Rightarrow E[T_{01}] = p + 2qE[T_{01}] \\
+\textrm{Solving:} \\
+\Rightarrow E[T_{01}] (1-2q) = p\\
+\Rightarrow E[T_{01}] = \frac{p}{1-2q}
+\end{aligned}
+$$
+
+Interpretation: The amount of time to get from 0 to 1 is: $\frac{p}{1-2q}$
+
+Why is this useful?
+
+$\star$ When $p = 1= \frac{1}{2}$
+
+$$
+P(T_{01} < \infty) = 1 \textrm{ (guaranteed to reach level 1 at some } n = \mathbb{N})\\
+\textrm{But, } E[T_{01}] = + \infty \textrm{ (infinite amount of time)}
+$$
+
+
+

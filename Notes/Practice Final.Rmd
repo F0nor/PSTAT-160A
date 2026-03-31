@@ -1,0 +1,605 @@
+---
+title: "Practice Final"
+author: "Felix Ngo"
+date: "2025-09-10"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Problem 1
+
+Let $(X_n)_n$ be a Markov Chain on $S = \{-1,0,1\}$ and transition probabilities:
+
+$$
+P = \begin{pmatrix} 0 & 1/2 & 1/2 \\ 1 & 0 & 0 \\ 0 & 1 & 0\end{pmatrix}
+$$
+
+| i) Draw a transition diagram
+| 
+| 
+| ii) Explain why the new process $Z_n = |X_n|$ is not a Markov chain
+|
+| $Z_n$ is not a Markov chain since $Z_n$ only accepts positive or zero states and since the transition probabilities are different to reach 0 for -1, 1. The starting space is important to reaching state $j$ if we have $Z_n = 1$ then $X_n = -1$ or $X_n=1$ which have different transition probabilities to reach 0.
+|
+| Thus the starting space is not independent to state $j$.
+|
+|
+
+# Problem 2
+
+| Let $(X_n)_n$ have transition matrix
+|
+
+$$
+P = \begin{pmatrix} 0 & 1/4 & 3/4 & 0 \\
+1/8 & 7/8 & 0 & 0 \\
+0 & 0 & 4/5 & 1/5 \\
+0 & 0 & 0 & 1\end{pmatrix}
+$$
+$\alpha^0 = (8/47, 21/47, 0, 18/47)$
+
+|
+| i) $P(X_5 = 3 | X_3 = 2)$
+|
+| $= P^2_{2,3}$
+
+$$
+P^2 = \begin{pmatrix} 1/32 & 7/32 & 3/5 & 3/20 \\
+7/64 & 51/64 & 3/32 & 0 \\
+0 & 0 & 16/25 & 9/25 \\
+0 & 0 & 0 & 1\end{pmatrix}
+$$
+
+| $P^2_{2,3} = \frac{3}{32}$
+|
+| ii) $P(X_3 = 2) = \alpha^0 P^3_{2}$
+|
+
+$$
+P^3 = \begin{pmatrix}
+7/256 & 51/256 & 1611/3200 & 27/100 \\
+51/512 & 371/512 & 201/1280 & 3/160 \\
+0 & 0 & 64/125 & 61/125 \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+$$
+
+$$
+P(X_3 =2) = \alpha^0 P^3_2 = \frac{8}{47} \cdot \frac{51}{256} + \frac{21}{47} \cdot \frac{371}{512} + 0 \\
+= \frac{8607}{24064}
+$$
+
+|
+| Or, we use $\alpha^n = \alpha^{n-1}P$
+|
+| From, 
+
+$$
+\begin{aligned}
+\alpha^{n+1} &= P(X_{n+1} = j \cap X_n = i) \\
+\textrm{by law of total probability} \\
+&= \sum_{i \in S} P(X_n = i)  P(X_{n+1 } = j | X_n = i) \\
+&= \sum_{i \in S} \alpha^n_i P^{n+1 - n}_{i,j} \\
+&= \alpha^nP
+\end{aligned}
+$$
+
+and sub with inductive hypothesis
+
+$$
+\begin{aligned}
+\alpha^{n+1} &= (\alpha^0P^n)P \\
+&= \alpha^0P^{n+1}
+\end{aligned}
+$$
+
+So, using $\alpha^n = \alpha^{n-1}P$
+$$
+\begin{aligned}
+\alpha^1 &= (\frac{21}{376}, \frac{163}{376}, \frac{6}{47}, \frac{18}{47}) \\
+\alpha^2 &= (\frac{163}{3008}, \frac{1183}{3008}, \frac{11083}{7520}, \frac{96}{235}) \\
+\alpha^3 &= (\frac{1183}{24064}, \frac{8607}{24064}, \frac{266881}{300800}, \frac{26443}{37600})
+\end{aligned}
+$$ 
+
+$\alpha^3_2 = \frac{8607}{24064}$
+
+|
+|
+
+# Problem 3
+
+| $(X_n)_n, S = \{0,1\}$
+|
+| 
+
+$$
+P= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+$$
+
+| i) Find set of stationary dist
+|
+| $C_1 = \{1\}, C_2 = \{1\}$
+|
+
+$$
+\pi_1 = \pi_1 \\
+\pi_2 = \pi_2
+$$
+
+| So, since $\pi_1 + \pi_2 = 1$, $\pi = (1/2, 1/2)$ is only one solution:
+|
+
+$$
+\pi = \{(p, 1-p) : 0 \le p \le 1\}
+$$
+
+| ii) Let $\alpha^0 = (1/2, 1/2)$
+|
+| $P(X_{150} = 1) = \pi_1 = 1/2$
+|
+| iii) Does the chain have a limiting distribution?
+|
+| The chain does not have a limiting distribution since the state 1 or 0 converge as n goes to infinity.
+
+$$
+\begin{aligned}
+P_{0,0} &= 0 \\
+P^2_{0,0} &= 1 \\
+P^3_{0,0} &= 0\\
+P^4_{0,0} &= 1 \\
+P^n_{0,0} &= \begin{cases} 0 & \textrm{if n is odd} \\ 1 & \textrm{if n is even} \end{cases}
+\end{aligned}
+$$
+
+# Problem 4
+
+| Suppose $(X_n)_n$ be a Markov Chain with transition matrix,
+|
+
+$$
+P = 
+\begin{pmatrix}
+1-\alpha & \alpha \\
+\beta & 1 - \beta
+\end{pmatrix}
+$$
+
+| i) Using induction, show
+
+$$
+(\alpha + \beta)P = 
+\begin{pmatrix} \beta & \alpha \\ \beta & \alpha \end{pmatrix} +
+(1 - \alpha - \beta)^n 
+\begin{pmatrix} \alpha & -\alpha \\ - \beta & \beta \end{pmatrix}
+$$
+
+| Base case: $n=1$
+
+$$
+(\alpha + \beta)P  =
+\begin{pmatrix} \beta & \alpha \\ \beta & \alpha \end{pmatrix} +
+(1 - \alpha - \beta)
+\begin{pmatrix} \alpha & -\alpha \\ - \beta & \beta \end{pmatrix}
+$$
+
+| Solve LHS:
+
+$$
+\begin{pmatrix}
+(\alpha + \beta) ( 1- \alpha) & (\alpha + \beta) \alpha \\
+(\alpha + \beta)\beta & (\alpha + \beta)(1-\beta)
+\end{pmatrix} =
+\begin{pmatrix} 
+-\alpha^2 - \alpha\beta + \alpha + \beta & \alpha^2 + \alpha\beta \\
+\beta^2 + \alpha\beta & -\beta^2 -\alpha\beta + \alpha + \beta
+\end{pmatrix}
+$$
+
+| Solve RHS:
+
+$$
+\begin{pmatrix}
+\beta & \alpha \\
+\beta & \alpha
+\end{pmatrix} + 
+\begin{pmatrix}
+-\alpha^2 - \alpha\beta + \alpha + \beta & \alpha^2 + \alpha\beta - \alpha \\
+\beta^2 + \alpha\beta -\beta & -\beta^2 -\alpha\beta + \beta
+\end{pmatrix}
+$$
+
+combined:
+
+$$
+= \begin{pmatrix} 
+-\alpha^2 - \alpha\beta + \alpha + \beta & \alpha^2 + \alpha\beta \\
+\beta^2 + \alpha\beta & -\beta^2 -\alpha\beta + \alpha + \beta
+\end{pmatrix}
+$$
+
+| So, LHS = RHS and proves our base case
+|
+| Now with case $n = k+1$
+|
+| $(\alpha + \beta)P^{k+1} = (\alpha + \beta P^k)P$
+|
+
+
+$$
+\Rightarrow (\alpha + \beta)P^{k+1} = 
+\left(\begin{pmatrix} \beta & \alpha \\ \beta & \alpha \end{pmatrix} +
+(1 - \alpha - \beta)^{k} 
+\begin{pmatrix} \alpha & -\alpha \\ - \beta & \beta \end{pmatrix}\right)P
+$$
+
+| Distribute $P$ and calculate the first term:
+
+$$
+\begin{aligned}
+\begin{pmatrix} \beta & \alpha \\ \beta & \alpha \end{pmatrix}P &= \\
+&=
+\begin{pmatrix} 
+\beta - \alpha\beta + \alpha\beta & \alpha + \alpha\beta - \alpha\beta \\
+\alpha\beta - \alpha\beta + \beta & \alpha\beta - \alpha\beta + \alpha 
+\end{pmatrix} \\
+&= \begin{pmatrix}\beta & \alpha \\ \beta & \alpha \end{pmatrix}
+\end{aligned}
+$$
+
+| Second term:
+
+$$
+\begin{aligned}
+\textrm{let } (1-\alpha-\beta)^k = u \\
+\Rightarrow \begin{pmatrix}
+\alpha u & -\alpha u \\
+-\beta u & \beta u
+\end{pmatrix}P &= \\
+&= 
+\begin{pmatrix}
+-\alpha^2 u - \alpha\beta u + \alpha u & \alpha^2 u - \alpha\beta u - \alpha u \\
+\beta^2 u + \alpha\beta u - \beta u & -\beta^2 u  - \alpha\beta u + \beta u
+\end{pmatrix} \\
+&= 
+u \begin{pmatrix}
+-\alpha^2 - \alpha\beta + \alpha & \alpha^2 - \alpha\beta - \alpha \\
+\beta^2 + \alpha\beta - \beta & -\beta^2 -\alpha\beta + \beta
+\end{pmatrix} \\ 
+\textrm{substitute u out} \\
+&= (1-\alpha-\beta)^k \begin{pmatrix} 
+\alpha(1-\alpha-\beta) & -\alpha(1-\alpha-\beta \\
+-\beta(1-\alpha-\beta) & \beta(1-\alpha-\beta)
+\end{pmatrix} \\
+&= (1-\alpha-\beta)^{k+1} \begin{pmatrix} 
+\alpha & -\alpha \\
+-\beta & \beta
+\end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\Rightarrow \begin{pmatrix}\beta & \alpha \\ \beta & \alpha \end{pmatrix}+ (1-\alpha-\beta)^{k+1} \begin{pmatrix}
+\alpha & -\alpha \\
+-\beta & \beta
+\end{pmatrix}
+$$
+
+| Thus completes the proof
+|
+| ii) $P(X_{320} = 2 | X_0 = 1)$
+|
+| Use $(\alpha + \beta) P^{320} =$
+
+$$
+\begin{aligned}
+ \begin{pmatrix}\beta & \alpha \\ \beta & \alpha \end{pmatrix}+ (1-\alpha-\beta)^{320} \begin{pmatrix}
+\alpha & -\alpha \\
+-\beta & \beta
+\end{pmatrix} &= \\
+&= \begin{pmatrix}
+\beta + (1-\alpha-\beta)^{320}\alpha & \alpha + (1-\alpha-\beta)^{320}(-\alpha) \\
+\beta + (1-\alpha-\beta)^{320}(-\beta) & \alpha + (1-\alpha-\beta)^{320}\beta \\
+\end{pmatrix}
+\end{aligned}
+$$
+
+Therefore, $P^{320}_{1,2} = \frac{\alpha + (1-\alpha-\beta)^{320}(-\alpha)}{(\alpha + \beta)}$
+
+# Problem 5
+
+| Suppose $(X_n)_n$ has the transition matrix,
+
+$$
+P = \begin{pmatrix} 0 & 1 \\ 1/2 & 1/2 \end{pmatrix}
+$$
+
+| i) Is $P$ regular?
+
+$$
+P^2 = \begin{pmatrix} 1/2 & 1/2 \\ 1/4 & 3/4\end{pmatrix}
+$$
+
+| Yes, $p$ is regular
+| 
+| ii) Find limiting distribution (= to stationary)
+|
+| $\lambda = \pi = \pi P^n$
+|
+
+$$
+\begin{aligned}
+\pi_1 = \pi_1/2 + \pi_2/4 \\
+\pi_2 = \pi_1/2 + \pi_2 \cdot 3/4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\Rightarrow \pi_1 - \pi_1/2 = \pi_2/4 &=\\
+\pi_1/2 &=\pi_2/4 \\
+\pi_1 = \pi_2/2
+\end{aligned}
+$$
+
+Normalize on $\pi_1 + \pi_2 = 1$
+
+$$
+\pi_2/2 + \pi_2 = 1\\
+\pi_2(1/2+1) = 1\\
+\pi_2 = 1/(3/2) = 2/3 \\
+\therefore \pi_1 = 1/3
+$$
+
+| $\lambda = \pi = (1/3, 2/3)$
+| 
+
+# Problem 6
+
+| Suppose $(X_n)_n$ has a transition matrix,
+
+$$
+P = \begin{pmatrix}1/3 & 1/3 & 1/3 \\ 1/4 & 3/4 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+| i) Find the distribution of the first passage time to state $2$, given $X_0 = 1$. That is, what's
+
+$$
+\begin{aligned}
+P(T_2 = n | X_0 = 1)
+\end{aligned}
+$$
+
+| for $n=1$
+
+$$
+P(T_2 = 1 | X_0 = 1) = \frac{1}{3}
+$$
+
+| for $n=2$
+
+$$
+P(T_2 = 2 | X_0 =1) = \frac{1}{9}
+$$
+
+| for $n=3$
+
+$$
+P(T_2 = 3 | X_0 = 1) = \frac{1}{27}
+$$
+
+| Generalized:
+
+$$
+P(T_2 = n | X_0 = 1) = (\frac{1}{3})^n
+$$
+
+| ii) Compute $P(T_2 < \infty | X_0 = 1)$; 
+|
+| This is equal to: $\sum_{n=1}^{\infty} P(T_2 = n | X_0 = 1)$
+|
+| Since we are essentially trying to sum all the possibilities of reaching state 2 from state 1 in n time steps. 
+| If it converges to 1 then we know we reach state 2 in finite time
+|
+| From before,
+
+$$
+\begin{aligned}
+\Rightarrow \sum_{n=1}^{\infty} (\frac{1}{3})^n &= \\
+&= \sum_{n=0}^{\infty} (\frac{1}{3})^n - (\frac{1}{3})^0 \\
+\textrm{from the infinite series formula:} \sum_{n=0}^{\infty} ar^n = \frac{a}{1-r} \\
+&= \frac{1}{1-\tfrac{1}{3}} - 1 \\
+&= \frac{3}{2} - 1 = \frac{1}{3}
+\end{aligned}
+$$
+
+# Problem 7
+
+Let
+
+$$
+P = \begin{pmatrix} 1-p & p \\ q & 1-q \end{pmatrix}
+$$
+
+| i) Find the limiting distribution for all values of $p, q \in [0,1]$
+|
+| $C_1 = \{0,1\}$ which is irreducible and finite
+|
+| The limiting distribution does exist by Theorem 2:
+|
+| Case $p >0, q>0$:
+
+$$
+\begin{aligned}
+\textrm{stationary distribution exists since P is regular} \\
+\lim_{n \to \infty} P^n &= \pi \\
+\pi_1 &= \pi_1 - p\pi_1 + q\pi_2 \\
+\pi_2 &= p\pi_1 + \pi_2 - q\pi_2 \\
+\\
+\pi_1 &= \frac{q}{p}\pi_2 \\
+\Rightarrow \pi_1 + \pi_2 &= 1\\
+=\frac{q}{p}\pi_2 + \pi_2 &= 1\\
+= \pi_2(\frac{q}{p} + 1) &= 1 \\
+= \pi_2 = \frac{1}{\frac{q+p}{p}} &=\frac{p}{q+p} \\
+\therefore \pi &= (\frac{q}{q + p}, \frac{p}{q + p})
+\end{aligned}
+$$
+
+| Case: $p = q =0$
+ 
+$$
+P = \begin{pmatrix} 1 & 0 \\ 0 & 1\end{pmatrix} \\
+\lim_{n \to \infty}P^n = I
+$$
+
+| Case: $p = 0, q >0$
+| 
+| State 0 is absorbing, and 1 is transient and will reach 0 eventually as n goes to infinity in n steps.
+
+$$
+\lim_{n \to \infty} P = \begin{pmatrix} 1 & 0 \\ 1 & 0 \end{pmatrix} = (1,0)
+$$
+
+| and vice versa:
+| Case: $p >0,q=0$
+
+$$
+\lim_{n \to \infty} P = (0,1)
+$$
+
+| Case: $p=q=1$
+
+$$
+P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}
+$$
+
+| As we take $\lim_{n \to \infty}P^n_{0,0}:$ 
+| 
+| $P_{0,0} = 0$
+| $P^2_{0,0} = 1$
+| $P^3_{0,0} = 0$
+| $P^4_{0,0} = 1$
+|
+| generalized: $P^n_{0,0} \begin{cases} 0, & \textrm{if n is odd} \\ 1, & \textrm{ if n is even} \end{cases}$ 
+|
+| Since $P^n_{0,0}$ is oscillating, the limit does not exist (DNE).
+
+# Problem 8
+
+| Let $(X_n)_n$ be a Markov Chain,
+|
+
+$$
+P = \begin{pmatrix} 
+1/2 & 1/4 & 1/4 & 0 & 0 \\
+0 & 2/5 & 3/5 & 0 & 0 \\
+0 & 7/10 & 3/10 & 0 & 0 \\
+0 & 0 & 0 & 3/10 & 7/10
+\end{pmatrix}
+$$
+
+| i) Find the communication classes
+|
+
+$$
+C_1 = \{1\}, C_2 = \{2,3\}, C_3 = \{4,5\}
+$$
+
+| ii) What are recurrent and transient?
+|
+| $C_1 = \{1\}$ is transient since it is possible to escape the class
+| $C_2 = \{2,3\}$ is closed and recurrent
+| $C_3 = \{4,5\}$ is closed and recurrent
+|
+|
+
+# Problem 9
+
+| Consider a Markov Chain with the state space $\{A,B,C,D\}$ and transition matrix
+|
+
+$$
+P = \begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 2/3 & 0 & 1/3 \\
+3/4 & 1/4 & 0 & 0 \\
+0 & 1 & 0 & 0
+\end{pmatrix}
+$$
+
+| i) Find the probability of revisiting state $B$ given $X_0 = B$
+| That is, $P(T_B < \infty | X_0 = B)$
+
+$$
+\begin{aligned}
+P(T_B < \infty | X_0 = B) &= \sum_{n=1}^{\infty} P(T_B = n | X_0 = B) \\
+\textrm{The summation of all first passage possibilities} \\
+&= P(T_B = 1 | X_0 = B) + P(T_B = 2 | X_0 = B) \\
+&= 2/3 + 1/3 \\
+&= 1
+\end{aligned}
+$$
+
+| ii) $P(T_C = n | X_0 = C) = 0$
+|
+|
+| iii) Decompose the state space into communication classes and classify the states as recurrent or
+transient.
+| 
+| $C_1 = \{A\}, C_2 = \{B,D\}, C_3 = \{C\}$
+|
+| $C_1$ is recurrent, $C_2$ is recurrent, and $C_3$ is transient.
+
+# Problem 10
+
+| Consider a Markov Chain with state space $S = \{1,2,3\}$ and transition matrix,
+
+$$
+P = \begin{pmatrix}
+0 & 1/3 & 2/3 \\
+1/2 & 0 & 1/2 \\
+1 & 0 & 0
+\end{pmatrix}
+$$
+
+| i) Can you tell how many stationary distributions this chain has? Compute all of them
+|
+
+$$
+\begin{aligned}
+\pi_1 &= \pi_2/2 + \pi_3  \\
+\pi_2 &= \pi_1/3  \\
+\pi_3 &= \pi_1 \cdot 2/3 + \pi_2/2 
+\end{aligned}
+$$
+
+| Take $\pi_2 = \pi_1/3 \Rightarrow 3\pi_2 = \pi_1$
+| So, substitute equation in first equation $3\pi_2 = \frac{\pi_2}{2} + \pi_3 \Rightarrow \frac{5\pi_2}{2}  = \pi_3$
+| Normalize on
+| $\pi_1 + \pi_2 + \pi_3 = 1$
+| $3\pi_2 + \pi_2 + \frac{5\pi_2}{2} = 1$
+|
+| $\pi_2(3 + 1 + \frac{5}{2}) = 1$
+| $\pi_2 = \frac{1}{(3 + 1 + \frac{5}{2})}$
+| $\pi_2 = \frac{2}{13}$
+| $\pi_1 = \frac{6}{13}$
+| $\therefore \pi_3 = \frac{5}{13}$
+|
+| $\pi = (\frac{6}{13}, \frac{2}{13}, \frac{5}{13})$
+|
+| ii) What’s the expected return time to state 2?
+|
+| $E(T_2 = n) = \mu_2$?
+|
+| Since chain is irreducible, $\mu_j = \frac{1}{\pi_j}$
+|
+| $\therefore \mu_2 = \frac{1}{\frac{2}{13}} = \frac{13}{2}$
+
+
+
+

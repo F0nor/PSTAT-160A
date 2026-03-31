@@ -1,0 +1,151 @@
+---
+title: "Lecture 14"
+author: "Felix Ngo"
+date: "2025-08-27"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Review
+
+| **Def** A state $j$ is 
+| 1) Recurrent, if $f_j = P(T_j < \infty | X_0 =j) =1$ (we can guarantee a return in finite time)
+| 2) Transient if $f_j < 1$ (not guaranteed to return)
+|
+| $\star$ How to compute $P(T_j < \infty | X_0 = j) = f_j$
+| 1) Way 1: $\sum_{n=1}^\infty P(T_j = n | X_0 = j)$
+|         If $j$ is recurrent, the series should converge to $1$
+|         If $j$ is transient, the series $<1$
+|
+| 2) $1-P(T_j < \infty | X_0 = j) = P(T_j = \infty | X_0 = j)$
+| First, find $P(T_j \ge n | X_0 = j)$
+| Then take $\lim_{n \to \infty}P(T_j \ge n |X_0 = j) = P(T_j = \infty | X_0 = j)$
+|
+| If $j$ is recurrent, $P(T_j = \infty | X_0 = j) = 0$
+| If $j$ is transient , $P(T_j = \infty | X_0 = j) > 0$
+|
+| Ex $(X_n)_n$ a MC $S = \{1,2,3,4,\ldots \}$
+|
+| a) Find the communication clauses of $(X_n)_n$
+$$
+C = S
+$$
+
+|
+| b) Classify whether each state is recurrent or transient
+|
+| Trying Way 1, Find $P(T_1 < \infty | X_0 = 1) = \sum_{n=1}^\infty P(T_1 = n | X_0 =1)$
+|
+| $\star$ What's $P(T_1 = n |X_0 = 1)$? 
+| $n=1 : P(T_1 = 1 | X_0 = 1) = 1/2$
+| $n=2 : P(T_2 = 2 | X_0 =1) = (1/2)(2/3)$
+| $n=3 : P(T_3 = 3 |X_0 = 1) = (1/2)(1/3)(3/4)$
+| $n=4:$ Path $1 \to 2 \to 3 \to 4 \to 1 = (1/2)(1/3)(1/4)(4/5)$
+| $\vdots$
+| $n: P(T_1 = n |X_0 =1) = \frac{n}{(n+1)!}$
+|
+| $\sum_{n=1}^\infty P(T_1 = n | X_0 = 1) = \sum_{n=1}^\infty \frac{n}{(n+1)!} = 1$ state 1 is recurrent
+|
+|
+| Ex Consider the $2$-state $(X_n)_n$
+|
+| $p = \begin{array}{c|c|c} & 1 & 2\\ \hline 1 & 1-p & p \\ 2& q & 1-q \end{array}; p \ \& \ q > 0$
+|
+| a) Find the communication classes
+| $C = \{1,2\}$ 
+| Since, $1 \to 2 \ \& \ 2 \to 1$
+|
+| b) Are states recurrent or transient?
+| 
+| Way 2: Find $P(T_1 = \infty | X_0 =1) = P(\textrm{never returns})$
+|       - Fix a $n \in \mathbb{N}$, compute $P(T_1 \ge n | X_0 = 1)$
+|       - $P(T_1 \ge n | X_0 = 1) = P(\textrm{First time return to 1 after time n})$
+| So at time 1, we are at 1 and then at time 2 we move to 2. We stay there until at time n where we move to 1.
+| So the probability looks like: $p \cdot (1-q) \cdot (1-q) \cdot \ldots \cdot q$
+| 
+| $\lim_{n \to \infty}(p(1-q)^{n-1}\cdot q) = 0$
+| $P(T_1 = \infty | X_0 = 1) = 0 \Rightarrow P(T_1 < \infty | X_0 = 1) = 1$
+| $\Rightarrow$ State 1 is recurrent
+| $\Rightarrow$ States in same class are either all recurrent or transient
+|
+| Same class means all the class communicates. Meaning class is what we're grouping which communicates with each other. 
+
+# Equivalent Characterization (of recurrence and transience)
+
+| **Claim 1** The expected number of hits to state $j$ (given that $X_0 = j$) $= \sum_{n=0}^\infty P_{j,j}^{(n)}$
+|
+| **Proof** Given $X_0 = j$, let $\mathbb{I}_n = \begin{cases} 1 & if \ X_n = j \\ 0 & if \ X_n \ne j\end{cases}$
+|
+| What is the total number of times $(X_n)_n$ reaches $j$?
+| We add up everytime it hits state j,
+$$
+\begin{aligned}
+\sum_{n=0}^\infty \mathbb{I}_n \\
+\implies E[\textrm{total number of times reach j}] &=\\
+&= E[\sum_{n=0}\mathbb{I}_n] \\
+&= \sum_{n=0}^\infty E[\mathbb{I}_n] \\
+&= \sum_{n=0}^\infty 1 \cdot P^{(n)}_{j,j}
+\end{aligned}
+$$
+
+| **Theorem** A state $j$ is
+|
+| 1) Recurrent iff $\sum_{n=0}^\infty P^{(n)}_{j,j} = + \infty$
+|       (In this case $\sum_{n=0}^\infty P^{(n)}_{n,j} = \infty \ if \ i \to j$)
+| 2) Transient iff $\sum_{n=0}^\infty P_{i,j}^{(n)} < \infty$
+|       (In this case, if $i \to j$, then $\sum_{n=0}^\infty P_{i,j}^{(n)} < \infty$)
+|
+| **Proof**
+| 
+| 1) Assume state $j$ is recurrent, then in finite time, it will return
+|         $t= 0,$ start at $j$
+|         $t=n_1,$ returns to $j$ (guaranteed)
+|         $t=n_2,$ returns to $j$ (guaranteed since it renews itself)
+|         $t=n_3,$ returns to $j$ (guaranteed)
+|         always exists a time it comes back
+|
+| $E[\textrm{times it hits state j}] = \infty$
+| $\sum_{n=0}^\infty P_{j,j}^{(n)} = \infty$
+|
+|
+| 2) Assume $j$ is transient
+| $\star$ state $j$ is transient $\Leftrightarrow$ there]s some positive probability that it will never return
+|                                 , $\Leftrightarrow f_j \to$ prob that it returns
+|                                 , $1-f_j \to$ prob that it never returns
+|
+| Let $T =$ total number of returns to $j$
+| Fix $n$. If $T = n \Leftrightarrow n$ times returned to $j$ and then never came back
+| 
+| $\Leftrightarrow (f_j)^n(1-f_j)$ this is a geometric distribution so,
+| $\sim geom(1-f_j)$
+|
+| $E[T] = \frac{1}{1-f_j}$
+|
+| Conclusion, $E[T] = \sum_{n=0}^\infty P_{j,j}^{(n)} = \frac{1}{1-f_j} < \infty$
+|
+| Ex) Suppose we have a RW $(S_n)_n (S_0 = 0)$
+|
+| 1) If $p = q = 1/2$, then $\{0\}$ is recurrent
+| 2) If $p \ne q$, then $\{0\}$ is transient
+| (Intuition: some probability, then $S_n$ will never be reach 0)
+|
+| **Proof**
+| 1) $\{0\}$ is recurrent iff $\sum_{n=0}^\infty P_{0,0}^{(n)} = + \infty$
+| What is $P(S_n = 0 | S_0 = 0)$ if $n$ is even,
+| $P(S_{2n} = 0 | S_0 = 0) = {2n \choose n}(1/2)^n(1/2)^n = {2n \choose n}(1/4)^n$
+| 
+| Show $\sum_{n=0}^\infty P^{(n)}_{0,0} = \infty$
+$$
+\begin{aligned}
+\Leftrightarrow \sum_{n=0}^\infty {2n \choose n} (1/4)^n = \infty \\
+\textrm{Stirling's formula}, {2n \choose n} \sim \frac{4^n}{\sqrt{\pi} \sqrt{n}} \\
+\Leftrightarrow \sum_{n=0}^\infty \frac{4^n}{\sqrt{\pi}\sqrt{n}}\frac{1}{4^n} = \sum_{n=0}^\infty \frac{1}{\sqrt{\pi}}\frac{1}{\sqrt{n}} \\
+= \frac{1}{\sqrt{\pi}} \sum_{n=0}^\infty \frac{1}{\sqrt{n}} = +\infty
+\end{aligned}
+$$
+

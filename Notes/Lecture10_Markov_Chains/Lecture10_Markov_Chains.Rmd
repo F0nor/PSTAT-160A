@@ -1,0 +1,201 @@
+---
+title: "Lecture 10 Markov Chains"
+author: "Felix Ngo"
+date: "2025-08-19"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Markov Chains
+
+**Def (120A)**: Conditionally independence. Two events A and B are conditionally independent from event C, if 
+$$
+P(A | B \cap C) = P(A|C)
+$$
+
+**Def (Stochastic Process)** Sequence of random variables which are time dependent, is a stochastic process. Notation: $(X_n)_{n\in \mathbb{N}}$ where $n \in \mathbb{N}$ is the time set. The set of values that $(X_n)_n$ takes is called the state space $\boxed{S}$
+
+| $\star$ Intuition: Markov Chain
+|         Suppose we say that the future value of the process is independent from the past (it does not depend on where the process has been), given the present.
+|
+|
+| Ex: RW. If $S_n = 10$ and we know $S_0 = 0$ and $S_5 = 6$
+| Markov Chain $\rightarrow P(S_n = 10 | S_0 = 0, S_5 =6) P(S_n = 10 | S_5 =6)$
+|
+|
+| **Def**: A sequence $(X_n)_n$ is Markov Chain if for all values inside $S$, 
+$$
+P(X_{n+1} = j | X_n = i, X_i = i_0, X_1 = i_1, \ldots , X_{n-1} = i_{n-1})
+$$
+
+| P(Future | present, past)
+$$
+P(X_{n+1} = j | X_n = i) \ \star
+$$
+
+| P(future | present) 
+| 
+| This is called the **Markov Property**
+|
+|
+| Ex 1) Suppose we have a sequence of iid Bernouli(p) RVs, $(X_n)_n$ Is this a Markov Chain?
+|
+$$
+\begin{aligned}
+\star \ S = {0,1} \\
+\star \ P(X_{10}  = 1 | X_0 = 0, X_2 = 1, \ldots , X_9 = 1) = P(X_{10} =1 ) = p \\
+P(X_{10} = 1 | X_9 = 1) = P(X_{10} = 1) = p \\
+\textrm{Conclusion } \Rightarrow \textrm{ a sequence of independent RVs} \rightarrow \textrm{is a Markov Chain}
+\end{aligned}
+$$
+The conditional probability does not depend on the past.
+
+| Ex 2) (Board Game)
+|         Board game w/ 10 squares
+|
+| $\star \ X_0 = 1$ (Starting point) 
+| $\star$ You roll a die, the outcome tells you how many squares to move
+| 
+| $X_k =$ where you land after the $k^{th}$ roll
+| 
+| 
+| Ex (cont): given rolls: $5,4,1$: $X_0 = 1, X_1 = 6, X_2 = 10, X_3 = 1$
+$$
+P(X_3 = 1 | X_2 = 10) = P(\textrm{rolling a 1}) = 1/6 \\
+P(X_3 =1 |X_2 = 10, X_1 = 6) = P(\textrm{roling a 1}) = 1/6
+$$
+The future of $(X_n)_n$ only depends on recent past.
+
+## Properties of MCs
+
+| Assume $(X_n)_n$ is a MC with state space $S$
+| 1) This sequence is time homogeneous
+$$
+\forall n \in \mathbb{N}; P(X_{n+1} = j | X_n = i) = P(X_1 = j | X_0 = i)
+$$
+Generally:
+$$
+\forall n \in \mathbb{N}; P(X_{n + k} = j | X_n = i) = P(X_k = j | X_0 = i), \forall k \ge 0
+$$
+
+$\Rightarrow$ conditional probabilities are independent from n
+
+| $\star$ Assume that $(X_n)_n$ is time homogeneous unless otherwise stated
+|
+| 2) Transition Probabilities:
+|
+|  **Def**: $P(X_1 = j | X_0 = i)$ is called the one step transition Probability between i and j.
+| Notation: $p_{i,j} = P(X_1 = j | X_0 = i)$
+| $\Rightarrow$ One step transition matrix P. Every $P_{[i,j]} = p_{i,j}$ ($i^{th}$ row and $j^{th}$ column)
+|
+| Property P is a stochastic matrix, 
+| 1) All entries $P_{i,k} \ge 0$
+| 2) Rows add up to 1: $\sum_{j \in S} P_{i,j} = 1$
+|
+|
+| **Proof 1)** Since $P_{i,j}$ is a probability $\ge 0$
+|            **2)** $\sum_{j \in S} P_{ij} = \sum_{j \in S} P(X_1 = j | X_0 = i)$
+$$
+\begin{aligned}
+\stackrel{\textrm{def of conditional}}{=} \sum_{j \in S} \frac{P(X_1 = j \cap X_0 = i)}{P(X_0 = i)} \\
+= \frac{1}{P(X_0 = 1)} \sum_{j \in S} P(X_1 = j \cap X_0 = i) \\
+\textrm{by law of total probability }\\
+= \frac{1}{P(X_0 = i)} \cdot P(X_0 = i) = 1
+\end{aligned}
+$$
+
+| Ex 1) (Continued) What is $P$?
+|         **Def:** $P$ is $|S| \times |S|$; have a $2 \times 2$ matrix
+$$
+\begin{aligned}
+P_{0,0} = P(X_1 = 0 | X_0 = 0) \\  
+&= P(X_1 = 0) = 1-p \\
+P_{1,1} = P(X_1 = 1 | X_0 = 1) \\
+&= P(X_1 =1) = p
+\end{aligned}
+$$
+$$
+\begin{array}{c|c|c}
+& 0 & 1 \\ \hline 
+0& 1-p & p \\
+1 & 1-p & p
+\end{array}
+$$
+The add up to 1. This is our $2 \times 2$ matrix
+
+
+| Ex 2) (Board Game) Find P
+| $S = \{1,2,3,4,5, \ldots, 10\}$
+| $P = 10 \times 10$
+$$
+\begin{array}{c|c|c|c|c|c|c|c|c|c|c} 
+& 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\ \hline
+1 & 0 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 0 & 0 & 0 \\
+2 & 0 & 0 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 0 & 0\\
+3 & 0 & 0 & 0 & 1/6 & 1/6 & 1/6 & 1/6& 1/6 & 1/6 & 0\\
+4 & 0 & 0 & 0 & 0 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6\\
+5 & 1/6 & 0 & 0 & 0 & 0 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6\\
+6 & 1/6 & 1/6 & 0& 0& 0& 0& 1/6 & 1/6 & 1/6 & 1/6 \\
+7 & 1/6 & 1/6 & 1/6 & 0 & 0 & 0 & 0 & 0 & 0 & 0  \\
+8 & 1/6 & 1/6 & 1/6 & 1/6 & 0 & 0 & 0 & 0 & 0 & 0\\
+9 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 0 & 0 & 0 & 0 & 0 \\ 
+10 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 1/6 & 0 & 0 & 0 & 0
+\end{array}
+\begin{aligned}
+\\ P_{1,1} = P(X_1 = 1 | X_0 = 1) \\
+P_{1,2} = P(X_1 = 2 | X_0 = 1) = P(\textrm{rolling 1}) = 1/6 \\
+P_{1,3} = P(\textrm{rolling 2})\\
+\star P_{2,1} = 0 \\
+\star P_{5, 1} = P(\textrm{rolling a 6})
+\end{aligned}
+$$
+
+## N - Step Transition Probabilities
+
+| $\star$ How to find $P(X_{n + m} = j | X_n = i)$? For $m > 0$
+| Ex: Suppose MC $(X_n)_n$ = describes the weather in SB w/ $S = \{r,s,c\};$ $r =$ rain, $s =$ snow, $c =$ clear
+$$
+P = 
+\begin{array}{c|c|c|c}
+& S & R & C \\ \hline
+s & .2 & .6 & .2 \\
+r & .1 & .8 & .1 \\
+c & .1 & .6 & .3
+\end{array}
+\\P_{s,S} = 0.2 
+$$
+$$
+P(X_2 = s | X_0 = r)
+$$
+Our time is 2. What is the probability that it snows on day two given that it rained on day 0. In order to compute we condition on the first day:
+
+$$
+\begin{aligned}
+P(X_2 = s | X_0 = r) = \\=  P(X_2 = s, X_1 = r | X_0 = r) + P(X_2 = s, X_1 = c | X_0 = r) + P(X_2 = s, X_1 = s | X_0 = r) \\
+= P(X_2 = s | X_0 = r, X_1 = r) P(X_1 = r | X_0 = r)
+\\+ P(X_2 = s | X_1 = c, X_0 = r) P(X_1 = c | X_0 = r) 
+\\+ P(X_2 = s | X_1 = s, X_0 =r) P(X_1 = s | X_0 = r)
+\end{aligned}
+$$
+
+Rule: $P(A \cap B | C) = P(A | B \cap C) P(B |C)$
+
+Solve terms:
+$$
+\begin{aligned}
+T1: P(X_2 = s | X_0 = r. X_1 =r) \\
+\textrm{By Markov Property:} \\
+= P(X_2 = s | X_1 = r) \\
+\textrm{time homogeneous} \rightarrow \ = P(X_1 = s | X_0 = r ) \\
+= P_{r,s}
+\end{aligned}
+$$
+
+
+
+
